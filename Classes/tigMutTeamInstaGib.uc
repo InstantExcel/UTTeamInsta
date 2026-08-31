@@ -1,0 +1,300 @@
+//=============================================================================
+// InstaGibDM.
+// The ultimate skill test.
+//=============================================================================
+class tigMutTeamInstaGib expands InstaGibDM;
+
+
+// - Scoring ------------------------------------------------------------------
+
+var() class<LocalMessage> BonusMsgClass;
+
+var() float LongShotDist;
+var() int LongShotBonus;
+
+var() float PointBlankDist;
+var() float PointBlankArc;
+var() int PointBlankBonus;
+var() int DeathFromAboveBonus;
+
+var() float TailgaterDist;
+var() float TailgaterArc;
+var() int TailgaterBonus;
+
+var() float SkeetArc;
+var() float SkeetMinHeight;
+var() float SkeetMaxKillerSpeed;
+var() float SkeetScreenSpeed;
+var() int SkeetBonus;
+
+
+// - Cache for ScoreKill, unaffected by the damage/dying process --------------
+
+var Pawn CachedVictim;
+var Pawn CachedKiller;
+var float CachedTime;
+
+var vector VictimVelocity;
+var vector VictimLocation;
+var rotator VictimRotation;
+var EPhysics VictimPhysics;
+var float VictimHeight;
+
+var vector KillerVelocity;
+var vector KillerLocation;
+var rotator KillerRotation;
+var EPhysics KillerPhysics;
+var float KillerHeight;
+
+
+function PostBeginPlay()
+{
+    Super.PostBeginPlay();
+
+    if( Level.bStartup && Role == ROLE_Authority )
+    {
+        Spawn(Class'tigNotifyHUD');
+        Spawn(Class'tigNotifyVoice');
+    }
+}
+
+// Get variables before damage/dying stuff is applied
+function MutatorTakeDamage( out int ActualDamage, Pawn Victim, Pawn InstigatedBy, out vector HitLocation, out Vector Momentum, name DamageType )
+{
+    if( ActualDamage > 0
+    &&  Victim != None
+    &&  Victim.Health > 0
+    &&  Victim.PlayerReplicationInfo != None
+    &&  InstigatedBy != None
+    &&  InstigatedBy.PlayerReplicationInfo != None
+    &&  tigWeapon(InstigatedBy.Weapon) != None
+    && (InstigatedBy.PlayerReplicationInfo != Victim.PlayerReplicationInfo || !Level.Game.bTeamGame )
+    ){
+        CachedVictim = Victim;
+        CachedKiller = InstigatedBy;
+        CachedTime = Level.TimeSeconds;
+
+        VictimVelocity = CachedVictim.Velocity;
+        VictimLocation = CachedVictim.Location;
+        VictimRotation = CachedVictim.Rotation;
+        VictimPhysics = CachedVictim.Physics;
+        VictimHeight = CachedVictim.CollisionHeight;
+
+        KillerVelocity = CachedKiller.Velocity;
+        KillerLocation = CachedKiller.Location;
+        KillerRotation = CachedKiller.Rotation;
+        KillerPhysics = CachedKiller.Physics;
+        KillerHeight = CachedKiller.CollisionHeight;
+    }
+
+    Super.MutatorTakeDamage( ActualDamage, Victim, InstigatedBy, HitLocation, Momentum, DamageType );
+}
+
+final function float ConvertArc( float f )
+{
+    return Cos((f / 360) * pi);
+}
+
+function ScoreKill( Pawn Killer, Pawn Victim )
+{
+    local float Dist,HorizDist, KillerSpeed, VictimSpeed;
+    local vector Delta,Delta2D, Dir, ScreenVel,KX,KY,KZ;
+    local float LocTailgaterAngle;
+    local float LocPointBlankAngle;
+    local float LocSkeetAngle;
+    local float SkeetDiff;
+    local string debugBonusText;
+    local vector DirToVictim, VictimFacingDir;
+    local float BehindDot; // Killer is behind ... 
+
+
+    debugBonusText="Unknown";
+    // local angles are cosinus of radian angle
+
+    if( Killer != None
+    &&  CachedKiller == Killer
+    &&  CachedVictim == Victim
+    &&  CachedTime == Level.TimeSeconds )
+    {
+        // make sure cached data wont be used again
+        CachedKiller = None;
+        CachedVictim = None;
+        CachedTime = -1;
+
+        // safe velocity for dot calculations
+        if( KillerVelocity == vect(0,0,0) )
+            KillerVelocity = vector(KillerRotation);
+        if( VictimVelocity == vect(0,0,0) )
+            VictimVelocity = vector(VictimRotation);
+
+        // init
+        GetAxes(KillerRotation,KX,KY,KZ);
+        Delta = VictimLocation - KillerLocation;
+        Delta2D = VictimLocation - KillerLocation;
+        Delta2D.Z = 0;
+        HorizDist = VSize(Delta2D);
+        Dir = Normal(Delta);
+        Dist = VSize(Delta);
+        KillerSpeed = VSize(KillerVelocity);
+        VictimSpeed = VSize(VictimVelocity);
+        LocTailgaterAngle = Normal(KillerVelocity) dot Normal(VictimVelocity); // between velocities
+        LocPointBlankAngle = -KX dot Normal(VictimVelocity); // between inverted firing dir and victim velocity
+        LocSkeetAngle = Abs(KY dot Normal(VictimVelocity)); // between  left/right on killer screen and victim velocity
+        ScreenVel = VictimVelocity << KillerRotation; // Victim velocity in screen space
+        SkeetDiff = (VictimLocation.Z - VictimHeight) - (KillerLocation.Z + KillerHeight); // Height difference between killer head and victim feet
+
+        DirToVictim = Normal(Victim.Location - Killer.Location);
+        VictimFacingDir = Vector(Victim.Rotation);
+        BehindDot = VictimFacingDir dot DirToVictim;
+
+
+        // LongShot, PointBlank and Tailgater are mutually exclusive
+        // Sort by bonus points
+
+        // LongShot
+        if( Dist > LongShotDist )
+        {
+            Killer.PlayerReplicationInfo.Score += LongShotBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 2 );
+            debugBonusText="LongShot";
+        }
+        // PointBlank
+        else if( VictimPhysics == PHYS_Falling
+        &&  Dist < PointBlankDist
+        &&  LocPointBlankAngle > ConvertArc(PointBlankArc)
+        ){
+            Killer.PlayerReplicationInfo.Score += PointBlankBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 1 );
+            debugBonusText="PointBlank";
+        }
+        // Tailgater
+        else if( VictimPhysics == PHYS_Falling
+        &&  KillerPhysics == PHYS_Falling
+        &&  Dist < TailgaterDist
+        &&  LocTailgaterAngle > ConvertArc(TailgaterArc)
+        ){
+            Killer.PlayerReplicationInfo.Score += TailgaterBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 0 );
+            debugBonusText="Tailfate";
+        }
+
+        // Skeet shot
+        if( VictimPhysics == PHYS_Falling
+        &&  KillerPhysics == PHYS_Walking
+        &&  SkeetDiff > SkeetMinHeight
+        &&  KillerSpeed < SkeetMaxKillerSpeed
+        &&  LocSkeetAngle > ConvertArc(SkeetArc)
+        &&  Abs(ScreenVel.Y) > SkeetScreenSpeed
+        ){
+            Killer.PlayerReplicationInfo.Score += SkeetBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 3 );
+            debugBonusText="skeetshoot";
+        }
+
+
+        
+        //  :: Death from Above oooo :: 
+        if( KillerPhysics == PHYS_Falling
+        &&  VictimPhysics == PHYS_Walking
+        &&  HorizDist < 384
+        //&&  KillerSpeed > 100
+        && KillerVelocity.Z < -64
+        && VictimLocation.Z < KillerLocation.Z -128 
+        &&  VictimSpeed < 50
+        ){
+            Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
+            debugBonusText="DeathAbove";
+        }
+
+                
+        //  :: Death from beHIND ! :: 
+        if( KillerPhysics == PHYS_Walking
+        &&  VictimPhysics == PHYS_Walking
+        &&  HorizDist < 150 // cLOSE BY
+        &&  KillerSpeed < 4
+        &&  VictimSpeed < 4
+        && Abs(VictimLocation.Z - KillerLocation.Z ) <64
+        && BehindDot > 0.75
+        
+        ){
+            Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
+            debugBonusText="WeaselMaxxing!!";
+        }
+
+
+                // Debug log
+        Log( "ScoreKill"
+            @Level.TimeSeconds
+            @"K=["
+                $Killer.GetHumanName()
+                $", S=" $int(KillerSpeed)
+                $", P=" $KillerPhysics
+                $", FS=" $int(KillerVelocity.Z)
+            $"]"
+            @"V=["
+                $Victim.GetHumanName()
+                $", S=" $int(VictimSpeed)
+                $", P=" $VictimPhysics
+            $"]"
+            @"D=" $Dist
+            @"DZ=" $ Abs(VictimLocation.Z - KillerLocation.Z )
+            @"BD=" $BehindDot
+            @"PA=" $LocPointBlankAngle
+            @"TA=" $LocTailgaterAngle
+            @"SA=" $LocSkeetAngle
+            @"VY=" $int(ScreenVel.Y)
+            @"SD=" $int(SkeetDiff)
+            @"Bonus="$debugBonusText
+            );
+
+
+    }
+
+    Super.ScoreKill(Killer, Victim);
+}
+
+// Register at the end of first tick, to get first place in line
+auto state RegisterDamageMutator
+{
+Begin:
+    Level.Game.RegisterDamageMutator(self);
+    GotoState('');
+}
+
+defaultproperties
+{
+      BonusMsgClass=Class'TeamInsta.tigBonusMessage'
+      LongShotDist=2560.000000
+      LongShotBonus=3
+      PointBlankDist=384.000000
+      PointBlankArc=180.000000
+      PointBlankBonus=2
+      TailgaterDist=512.000000
+      TailgaterArc=60.000000
+      TailgaterBonus=1
+      SkeetArc=180.000000
+      SkeetMinHeight=64.000000
+      SkeetMaxKillerSpeed=100.000000
+      SkeetScreenSpeed=200.000000
+      SkeetBonus=0
+      DeathFromAboveBonus=1
+      WeaselBonus=5
+      CachedVictim=None
+      CachedKiller=None
+      CachedTime=0.000000
+      VictimVelocity=(X=0.000000,Y=0.000000,Z=0.000000)
+      VictimLocation=(X=0.000000,Y=0.000000,Z=0.000000)
+      VictimRotation=(Pitch=0,Yaw=0,Roll=0)
+      VictimPhysics=PHYS_None
+      VictimHeight=0.000000
+      KillerVelocity=(X=0.000000,Y=0.000000,Z=0.000000)
+      KillerLocation=(X=0.000000,Y=0.000000,Z=0.000000)
+      KillerRotation=(Pitch=0,Yaw=0,Roll=0)
+      KillerPhysics=PHYS_None
+      KillerHeight=0.000000
+      WeaponName="tigWeapon"
+      DefaultWeapon=Class'TeamInsta.tigWeapon'
+      RemoteRole=ROLE_None
+}

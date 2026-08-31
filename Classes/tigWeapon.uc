@@ -1,0 +1,247 @@
+//=============================================================================
+// SuperShockRifle.
+//=============================================================================
+class tigWeapon extends SuperShockRifle;
+
+#exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskin2 FILE=Textures\beamskin2.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskin3 FILE=Textures\beamskin3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=tringsk0 FILE=Textures\tringsk0.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=tringsk1 FILE=Textures\tringsk1.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=tringsk2 FILE=Textures\tringsk2.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=tringsk3 FILE=Textures\tringsk3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=blingj0 FILE=Textures\blingj0.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=blingj1 FILE=Textures\blingj1.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=blingj2 FILE=Textures\blingj2.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=blingj3 FILE=Textures\blingj3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=bigbling0 FILE=Textures\bigbling0.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=bigbling1 FILE=Textures\bigbling1.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=bigbling2 FILE=Textures\bigbling2.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins FLAGS=2
+//#exec TEXTURE IMPORT NAME=instgnsknj FILE=Textures\instgunskin.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn1 FILE=Textures\gnskn1.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn2 FILE=Textures\gnskn2.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn3 FILE=Textures\gnskn3.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn2t_0 FILE=Textures\gnskn2t_0.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn2t_1 FILE=Textures\gnskn2t_1.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn2t_2 FILE=Textures\gnskn2t_2.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn2t_3 FILE=Textures\gnskn2t_3.bmp GROUP=Skins FLAGS=2
+
+//********************
+#exec MESH IMPORT MESH=jrmtigpm ANIVFILE=MODELS\jrmtigpm_a.3d DATAFILE=MODELS\jrmtigpm_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=jrmtigpm X=0 Y=0 Z=0
+
+#exec MESH SEQUENCE MESH=jrmtigpm SEQ=All STARTFRAME=0 NUMFRAMES=53
+
+#exec MESHMAP NEW MESHMAP=jrmtigpm MESH=jrmtigpm
+#exec MESHMAP SCALE MESHMAP=jrmtigpm X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtigpm NUM=1 TEXTURE=gnskn1
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtigpm NUM=0 TEXTURE=gnskn2
+
+
+//****************
+
+#exec MESH IMPORT MESH=jrmtig3rd ANIVFILE=MODELS\jrmtig3rd_a.3d DATAFILE=MODELS\jrmtig3rd_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=jrmtig3rd X=0 Y=0 Z=-2
+
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=All STARTFRAME=0 NUMFRAMES=53
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Select    STARTFRAME=0  NUMFRAMES=15 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Still     STARTFRAME=15 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
+#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=24
+#exec MESHMAP NEW MESHMAP=jrmtig3rd MESH=jrmtig3rd
+#exec MESHMAP SCALE MESHMAP=jrmtig3rd X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=1 TEXTURE=gnskn1
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=0 TEXTURE=gnskn2
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=2 TEXTURE=gnskn3
+
+
+//
+#exec MESH IMPORT MESH=jrmtigplayer ANIVFILE=MODELS\jrmtigplayer_a.3d DATAFILE=MODELS\jrmtigplayer_d.3d X=0 Y=0 Z=0
+#exec MESH ORIGIN MESH=jrmtigplayer X=0 Y=0 Z=0
+
+#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=All STARTFRAME=0 NUMFRAMES=10
+#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=Still STARTFRAME=0  NUMFRAMES=1
+#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=Fire1 STARTFRAME=1  NUMFRAMES=9  RATE=24
+#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=Fire2 STARTFRAME=1  NUMFRAMES=9  RATE=24
+
+
+#exec MESHMAP NEW MESHMAP=jrmtigplayer MESH=jrmtigplayer
+#exec MESHMAP SCALE MESHMAP=jrmtigplayer X=0.05 Y=0.05 Z=0.1
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtigplayer NUM=1 TEXTURE=gnskn1
+#exec MESHMAP SETTEXTURE MESHMAP=jrmtigplayer NUM=0 TEXTURE=gnskn2
+
+var Texture WeaponSkins[5];
+var class<Effects> RingClass[4];
+var class<Effects> AirHitClass[4];
+var class<Effects> HitWallClass[4];
+var class<Effects> ShockBeamClass[4];
+
+function BringUp()
+{
+    local byte MyTeam;
+
+    Super.BringUp();
+
+    // Teamcolored skin
+    if( Pawn(Owner) != None && Pawn(Owner).PlayerReplicationInfo != None )
+    {
+        MyTeam = Pawn(Owner).PlayerReplicationInfo.Team;
+        if( MyTeam > 3 )
+            MyTeam = 4;
+    }
+    MultiSkins[0] = WeaponSkins[MyTeam];
+}
+
+
+function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
+{
+    local Pawn Killer,Victim;
+    local tigTeamKill TeamKillMesh;
+    local byte MyTeam, OtherTeam;
+    local string MySurfFlags;
+
+    Killer=Pawn(Owner);
+    Victim=Pawn(Other);
+
+    if( Other == None )
+    {
+        HitNormal = -X;
+        HitLocation = Owner.Location + X*10000.0;
+    }
+    else if( Victim != None && Victim.PlayerReplicationInfo != None )
+    {
+        OtherTeam = Victim.PlayerReplicationInfo.Team;
+        if( OtherTeam > 3 )
+            OtherTeam = 0;
+    }
+
+    if( Killer != None && Killer.PlayerReplicationInfo != None )
+    {
+        MyTeam = Killer.PlayerReplicationInfo.Team;
+        if( MyTeam > 3 )
+            MyTeam = 0;
+    }
+
+    // Do the awesome beam thing. :) :)
+    SpawnEffect(HitLocation, Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z);
+
+    // Check other is not on same team , then spawn explosion ring
+    if( Victim != None && Killer.PlayerReplicationInfo.Team != Victim.PlayerReplicationInfo.Team )
+    {
+        Spawn(RingClass[MyTeam],,, HitLocation+HitNormal*8,rotator(HitNormal));
+    }
+
+    // ARGH! I shot my team mate! WTF?!?!
+    if( Victim != None && MyTeam == OtherTeam )
+    {
+        TeamKillMesh = Spawn(class'tigTeamKill',Other,,Other.Location,Other.Rotation);
+          // :: Probably more efficient way to do, but set team after spawning... 
+        if (TeamKillMesh != None)
+            {
+                TeamKillMesh.SetTeam(1);
+            }
+    }
+
+    // Air Hit!!
+    if( Victim != None && Victim.Physics == PHYS_Falling && Killer.PlayerReplicationInfo.Team != Victim.PlayerReplicationInfo.Team )
+    {
+        Spawn(AirHitClass[MyTeam],,, HitLocation+HitNormal*8,Other.Rotation);
+
+        //omg mayhem!  an extra carcass!!
+        Victim.SpawnGibbedCarcass();
+    }
+
+
+    // Spawn Wall Glow thing (Skip Pawns and Skip Skybox / FakeBackdrop surfaces)
+    if( !Other.bIsPawn )
+        {
+                //MySurfFlags = GetHitSurfaceFlags(HitLocation, Other.Location);
+                Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));
+                 
+        }
+
+
+    if( Other != self && Other != Owner && Other != None )
+    {
+        Other.TakeDamage(HitDamage, Pawn(Owner), HitLocation, 60000.0*X, MyDamageType);
+    }
+
+}
+
+
+
+
+function SpawnEffect(vector HitLocation, vector SmokeLocation)
+{
+    local tigShockBeam_Red Smoke;
+    local Vector DVector;
+    local int NumPoints;
+    local rotator SmokeRotation;
+    local byte MyTeam;
+
+    if( Pawn(Owner) != None && Pawn(Owner).PlayerReplicationInfo != None )
+    {
+        MyTeam = Pawn(Owner).PlayerReplicationInfo.Team;
+        if( MyTeam > 3 )
+            MyTeam = 0;
+    }
+
+    DVector = HitLocation - SmokeLocation;
+    NumPoints = VSize(DVector)/135.0;
+    if( NumPoints < 1 )
+        return;
+
+    SmokeRotation = rotator(DVector);
+    SmokeRotation.roll = Rand(65535);
+
+    Smoke = tigShockBeam_Red(Spawn(ShockBeamClass[MyTeam],,,SmokeLocation,SmokeRotation));
+    Smoke.MoveAmount = DVector/NumPoints;
+    Smoke.NumPuffs = NumPoints - 1;
+}
+
+function BecomePickup()
+{
+    Super.BecomePickup();
+    MultiSkins[0]=Texture'TeamInsta.Skins.gnskn2';
+    MultiSkins[1]=Texture'TeamInsta.Skins.gnskn1';
+    Mesh=LodMesh'TeamInsta.jrmtigpm';
+}
+
+defaultproperties
+{
+      WeaponSkins(0)=Texture'TeamInsta.Skins.gnskn2t_0'
+      WeaponSkins(1)=Texture'TeamInsta.Skins.gnskn2t_1'
+      WeaponSkins(2)=Texture'TeamInsta.Skins.gnskn2t_2'
+      WeaponSkins(3)=Texture'TeamInsta.Skins.gnskn2t_3'
+      WeaponSkins(4)=Texture'TeamInsta.Skins.gnskn2' 
+      RingClass(0)=Class'TeamInsta.tigRing_Red'
+      RingClass(1)=Class'TeamInsta.tigRing_Blue'
+      RingClass(2)=Class'TeamInsta.tigRing_Green'
+      RingClass(3)=Class'TeamInsta.tigRing_Gold'
+      AirHitClass(0)=Class'TeamInsta.tigAirHit_Red'
+      AirHitClass(1)=Class'TeamInsta.tigAirHit_Blue'
+      AirHitClass(2)=Class'TeamInsta.tigAirHit_Green'
+      AirHitClass(3)=Class'TeamInsta.tigAirHit_Gold'
+      HitWallClass(0)=Class'TeamInsta.tigHitWall_Red'
+      HitWallClass(1)=Class'TeamInsta.tigHitWall_Blue'
+      HitWallClass(2)=Class'TeamInsta.tigHitWall_Green'
+      HitWallClass(3)=Class'TeamInsta.tigHitWall_Gold'
+      ShockBeamClass(0)=Class'TeamInsta.tigShockBeam_Red'
+      ShockBeamClass(1)=Class'TeamInsta.tigShockBeam_Blue'
+      ShockBeamClass(2)=Class'TeamInsta.tigShockBeam_Green'
+      ShockBeamClass(3)=Class'TeamInsta.tigShockBeam_Gold'
+      PlayerViewOffset=(X=0.000000,Y=-1.300000,Z=-7.000000)
+      PlayerViewMesh=LodMesh'TeamInsta.jrmtig3rd'
+      PlayerViewScale=0.500000
+      PickupViewMesh=LodMesh'TeamInsta.jrmtigpm'
+      PickupViewScale=0.750000
+      ThirdPersonMesh=LodMesh'TeamInsta.jrmtig3rd'
+      StatusIcon=Texture'TeamInsta.Skins.teamesricon'
+      MultiSkins(0)=Texture'TeamInsta.Skins.gnskn2'
+      MultiSkins(1)=Texture'TeamInsta.Skins.gnskn1'
+}
