@@ -51,6 +51,8 @@ function PostBeginPlay()
 {
     Super.PostBeginPlay();
 
+    AddToPackageMap("TeamInsta");
+
     if( Level.bStartup && Role == ROLE_Authority )
     {
         Spawn(Class'tigNotifyHUD');
@@ -218,8 +220,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         && BehindDot > 0.75
         
         ){
-            Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
+            Killer.PlayerReplicationInfo.Score += WeaselBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 5 );
             debugBonusText="WeaselMaxxing!!";
         }
 
@@ -265,6 +267,10 @@ Begin:
 
 defaultproperties
 {
+      bReplicateInstigator=True
+      bNetSpecial=True
+      RemoteRole=ROLE_SimulatedProxy
+      bAlwaysRelevant=False
       BonusMsgClass=Class'TeamInsta.tigBonusMessage'
       LongShotDist=2560.000000
       LongShotBonus=3
@@ -296,5 +302,5 @@ defaultproperties
       KillerHeight=0.000000
       WeaponName="tigWeapon"
       DefaultWeapon=Class'TeamInsta.tigWeapon'
-      RemoteRole=ROLE_None
+      
 }
