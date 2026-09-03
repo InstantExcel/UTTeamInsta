@@ -144,7 +144,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             if (KillerLookZ < -0.7)
             {
                 // Spawn explosion effect at player
-                Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
+                Spawn(class'TigSplod', Killer,, Killer.Location, Killer.Rotation);
                 
                 // Kill player & gib
                 Killer.Died(Killer, 'Suicided', Killer.Location);
@@ -171,7 +171,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     {
     
 
-        Spawn(class'TigSplodBlob', Victim,, Victim.Location, Victim.Rotation);
+        Spawn(class'TigSplodBlob', Killer,, HitLocationn, HitNormal);
                 
         // Direct shot calculation using shot direction (X) and surface normal
 

@@ -112,6 +112,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local vector VictimFeetLocation;
     local float BehindDot; // Killer is behind ... 
     local tigEffectBigHit MyBigEffect;
+    local TigSplod
+    
+    
+    MyBigBlob;
     local byte MyTeam;
     local rotator UpRot;
     
@@ -273,12 +277,14 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
           debugBonusText="DeathBelow";
-          MyBigEffect=Spawn(class'TigSplodBlob', Killer,, Victim.Location, Victim.Rotation);
+          MyBigBlob=Spawn(class'TigSplodBlob', Killer,, Victim.Location, Victim.Rotation);
 
-          if (MyBigEffect != None)
+
+
+          if (MyBigBlob != None)
             {
-                MyBigEffect.Instigator = Killer;
-                MyBigEffect.SetTeamSkin();
+                MyBigBlob.Instigator = Killer;
+                MyBigBlob.SetTeamSkin();
             }
   
         }  
