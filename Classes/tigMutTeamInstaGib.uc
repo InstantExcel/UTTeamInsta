@@ -112,10 +112,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local vector VictimFeetLocation;
     local float BehindDot; // Killer is behind ... 
     local tigEffectBigHit MyBigEffect;
-    local TigSplod
-    
-    
-    MyBigBlob;
+    local TigSplod MyBigBlob;
     local byte MyTeam;
     local rotator UpRot;
     
