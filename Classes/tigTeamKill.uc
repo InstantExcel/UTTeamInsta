@@ -83,8 +83,8 @@ defaultproperties
 {
 
       MyTeam=0;
-      TeamSkins(0)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.BlueShield'
-      TeamSkins(1)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.RedShield'
+      TeamSkins(0)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.RedShield'
+      TeamSkins(1)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.BlueShield'
       TeamSkins(2)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.GreenShield'
       TeamSkins(3)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.N_SHIELD'
       TimeCurve=4.000000

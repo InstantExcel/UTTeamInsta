@@ -26,6 +26,7 @@ var() float SkeetMinHeight;
 var() float SkeetMaxKillerSpeed;
 var() float SkeetScreenSpeed;
 var() int SkeetBonus;
+var() int WeaselBonus;
 
 
 // - Cache for ScoreKill, unaffected by the damage/dying process --------------
@@ -46,6 +47,7 @@ var rotator KillerRotation;
 var EPhysics KillerPhysics;
 var float KillerHeight;
 
+var texture SplosmColour[4];
 
 function PostBeginPlay()
 {
@@ -107,8 +109,16 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local float SkeetDiff;
     local string debugBonusText;
     local vector DirToVictim, VictimFacingDir;
+    local vector VictimFeetLocation;
     local float BehindDot; // Killer is behind ... 
-
+    local tigEffectBigHit MyBigEffect;
+    local byte MyTeam;
+    local rotator UpRot;
+    
+    // Rotator for 'up'
+    UpRot.Pitch = 16384; 
+    UpRot.Yaw = 0;
+    UpRot.Roll = 0;
 
     debugBonusText="Unknown";
     // local angles are cosinus of radian angle
@@ -148,6 +158,9 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         DirToVictim = Normal(Victim.Location - Killer.Location);
         VictimFacingDir = Vector(Victim.Rotation);
         BehindDot = VictimFacingDir dot DirToVictim;
+
+
+
 
 
         // LongShot, PointBlank and Tailgater are mutually exclusive
@@ -207,7 +220,31 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
             debugBonusText="DeathAbove";
+        
+
+
+            //
+
+            VictimFeetLocation =VictimLocation;
+            VictimFeetLocation.z -=Victim.CollisionHeight;
+        MyBigEffect = Spawn(class'tigEffectBigHit',,, VictimFeetLocation, UpRot);
+            
+           MyTeam= 0;
+               if( Killer != None && Killer.PlayerReplicationInfo != None )
+                {
+                    MyTeam = Killer.PlayerReplicationInfo.Team;
+                    if( MyTeam > 3 )
+                        MyTeam = 4;
+                }
+           
+           if (MyBigEffect != None)
+            {
+                MyBigEffect.SetTeam(MyTeam);
+            }
+        
+        
         }
+
 
                 
         //  :: Death from beHIND ! :: 
@@ -224,6 +261,20 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 5 );
             debugBonusText="WeaselMaxxing!!";
         }
+
+        //  :: Death from Belooowww oooo :: 
+        if( 
+        VictimPhysics == PHYS_Walking
+        &&  HorizDist < 512
+        //&&  KillerSpeed > 100
+        && VictimLocation.Z > KillerLocation.Z +256
+        &&  VictimSpeed < 50
+        ){
+            Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
+            Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
+          debugBonusText="DeathBelow";
+  
+        }  
 
 
                 // Debug log

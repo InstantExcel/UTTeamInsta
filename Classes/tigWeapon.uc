@@ -81,6 +81,9 @@ var class<Effects> AirHitClass[4];
 var class<Effects> HitWallClass[4];
 var class<Effects> ShockBeamClass[4];
 
+
+
+
 function BringUp()
 {
     local byte MyTeam;
@@ -104,14 +107,112 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local tigTeamKill TeamKillMesh;
     local byte MyTeam, OtherTeam;
     local string MySurfFlags;
+    local rotator RandomRot;
+    local InstaZapBeam Beam;
+    local Vector BeamDir;
+    local float HitAngle;
+    local float KillerLookZ ;
+    local ZoneInfo KillerZone;
 
     Killer=Pawn(Owner);
     Victim=Pawn(Other);
+
+
+
+
+    HitAngle = X Dot HitNormal;
+
+
+    // Self Immolate if in pain zone facing down
+
+    // Check if Killer exists and is inside a zone
+    if (Killer != None && Killer.Region.Zone != None)
+    {
+        KillerZone= Killer.Region.Zone;
+        
+        // 1. Check if zone is a active PainZone
+        if (KillerZone != None && KillerZone.bPainZone && KillerZone.DamagePerSec > 0)
+        {
+            // 2. Check if player is aiming DOWN (-1.0 is straight down)
+            KillerLookZ = Vector(Killer.ViewRotation).Z;
+
+            if (KillerLookZ < -0.7)
+            {
+                // Spawn explosion effect at player
+                Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
+                
+                // Kill player & gib
+                Killer.Died(Killer, 'Suicided', Killer.Location);
+                Killer.SpawnGibbedCarcass();
+                
+                // Stop trace execution
+                return;
+            }
+        }
+    }
+
+
 
     if( Other == None )
     {
         HitNormal = -X;
         HitLocation = Owner.Location + X*10000.0;
+    }
+
+
+
+    else if ( Other!=None && !Other.bIsPawn )
+
+    {
+    
+
+        Spawn(class'TigSplodBlob', Victim,, Victim.Location, Victim.Rotation);
+                
+        // Direct shot calculation using shot direction (X) and surface normal
+
+
+        // Perpendicular / Head-On Impact (e.g. angle between -1.0 and -0.7)
+        if (HitAngle < -0.95)
+        {
+            // Direct impact: Spawn Air Hit / Explosion effect, no ricochet beam
+            Spawn(AirHitClass[MyTeam],,, HitLocation + HitNormal * 8, rotator(HitNormal));
+
+        }
+   // Glancing / Shallow Angle
+        else
+        {
+            // 1. Calculate the base exact reflection direction (Ripper style)
+            ReflectVector = X - 2.0 * (X Dot HitNormal) * HitNormal;
+            BaseRot = rotator(ReflectVector);
+
+            // 2. Spawn the main ricochet beam straight along the reflection path
+            Beam = Spawn(class'InstaZapBeam', Killer,, HitLocation + HitNormal * 4, BaseRot);
+            if (Beam != None)
+            {
+                Beam.Instigator = Killer;
+                Beam.Velocity = Vector(BaseRot) * Beam.Speed;
+                Beam.SetTeamSkin();
+            }
+
+            // 3. Spawn 4 additional sub-beams scattered randomly around the reflection angle
+            for (i = 0; i < 4; i++)
+            {
+                // Add a random cone spread (e.g. up to ~15 degrees offset in Pitch/Yaw)
+                SpreadRot = BaseRot;
+                SpreadRot.Pitch += (FRand() * 5460) - 2730; 
+                SpreadRot.Yaw   += (FRand() * 5460) - 2730;
+                SpreadRot.Roll  += Rand(65535);
+
+                // Spawn scattered effect beam
+                Beam = Spawn(class'InstaZapBeam', Killer,, HitLocation + HitNormal * 4, SpreadRot);
+                if (Beam != None)
+                {
+                    Beam.Instigator = Killer;
+                    Beam.Velocity = Vector(SpreadRot) * (Beam.Speed * (0.6 + FRand() * 0.4)); // Optional speed variation
+                    Beam.SetTeamSkin();
+                }
+            }
+        }
     }
     else if( Victim != None && Victim.PlayerReplicationInfo != None )
     {
@@ -133,7 +234,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     // Check other is not on same team , then spawn explosion ring
     if( Victim != None && Killer.PlayerReplicationInfo.Team != Victim.PlayerReplicationInfo.Team )
     {
-        Spawn(RingClass[MyTeam],,, HitLocation+HitNormal*8,rotator(HitNormal));
+        Spawn(RingClass[Killer.PlayerReplicationInfo.Team],,, HitLocation+HitNormal*8,rotator(HitNormal));
     }
 
     // ARGH! I shot my team mate! WTF?!?!
@@ -143,12 +244,13 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
           // :: Probably more efficient way to do, but set team after spawning... 
         if (TeamKillMesh != None)
             {
-                TeamKillMesh.SetTeam(1);
+                TeamKillMesh.SetTeam(MyTeam);
             }
     }
 
+
     // Air Hit!!
-    if( Victim != None && Victim.Physics == PHYS_Falling && Killer.PlayerReplicationInfo.Team != Victim.PlayerReplicationInfo.Team )
+    if( Victim != None && Victim.Physics == PHYS_Falling  )
     {
         Spawn(AirHitClass[MyTeam],,, HitLocation+HitNormal*8,Other.Rotation);
 
