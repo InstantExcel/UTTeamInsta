@@ -114,9 +114,14 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local float KillerLookZ ;
     local ZoneInfo KillerZone;
 
+    local Vector ReflectVector;
+    local rotator BaseRot, SpreadRot;
+    local int i;
+
     Killer=Pawn(Owner);
     Victim=Pawn(Other);
 
+    
 
 
 

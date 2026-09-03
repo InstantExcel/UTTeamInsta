@@ -20,25 +20,24 @@ simulated function PostBeginPlay()
     SetTeamSkin();
 }
 
+simulated function AnimEnd()
+{
 
+        Destroy();
+
+}
 defaultproperties
 {
     DrawType=DT_Mesh
-    Mesh=ZapBeam
+    Mesh=Blobber
     Style=STY_Translucent
     bUnlit=True
-
     Speed=0.000000
     MaxSpeed=0.000000
-    
-    DrawScale = 40;
-    MaxDrawScale=15;
-    // Lifetime & Fade
-    LifeSpan=2.000000
-    InitialLifeSpan=2.000000
+    DrawScale=40
+    LifeSpan=4.000000
+    InitialLifeSpan=2.800000
     ScaleGlow=1.000000
-    
-    // Network Replication Settings
     bNetTemporary=True
     bGameRelevant=True
     RemoteRole=ROLE_SimulatedProxy

@@ -26,7 +26,7 @@ simulated function PostBeginPlay()
     Super.PostBeginPlay();
     
     // Set initial movement if spawned as a projectile
-    Velocity = Speed * Vector(Rotation);
+    Velocity = (Speed  +  (Frand() * 400 )  ) * Vector(Rotation);
     PlayAnim('Shoot', 0.6);
     // Set team texture based on Instigator or Owner
     SetTeamSkin();
@@ -82,26 +82,17 @@ defaultproperties
     Style=STY_Translucent
     bUnlit=True
     Skin=Texture'TeamInsta.Skins.glbskn_4'
-
-    {
-      WeaponSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
-      WeaponSkins(1)=Texture'TeamInsta.Skins.glbskn_1'
-      WeaponSkins(2)=Texture'TeamInsta.Skins.glbskn_2'
-      WeaponSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
-      WeaponSkins(4)=Texture'TeamInsta.Skins.glbskn_4' 
-
-    // Projectile Movement Properties
-    Speed=23400.000000
+    WeaponSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
+    WeaponSkins(1)=Texture'TeamInsta.Skins.glbskn_1'
+    WeaponSkins(2)=Texture'TeamInsta.Skins.glbskn_2'
+    WeaponSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
+    WeaponSkins(4)=Texture'TeamInsta.Skins.glbskn_4' 
+    Speed=2400.000000
     MaxSpeed=2400.000000
-    
-    DrawScale = 50;
-    MaxDrawScale=15;
-    // Lifetime & Fade
+    DrawScale=3
     LifeSpan=2.000000
-    InitialLifeSpan=2.000000
+    InitialLifeSpan=1.000000
     ScaleGlow=1.000000
-    
-    // Network Replication Settings
     bNetTemporary=True
     bGameRelevant=True
     RemoteRole=ROLE_SimulatedProxy

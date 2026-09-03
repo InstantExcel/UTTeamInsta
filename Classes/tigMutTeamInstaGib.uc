@@ -214,13 +214,13 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  HorizDist < 384
         //&&  KillerSpeed > 100
         && KillerVelocity.Z < -64
-        && VictimLocation.Z < KillerLocation.Z -128 
+        && VictimLocation.Z < KillerLocation.Z -256 
         &&  VictimSpeed < 50
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
             debugBonusText="DeathAbove";
-        
+            Killer.Velocity.Z = -200.0;
 
 
             //
@@ -273,6 +273,13 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
           debugBonusText="DeathBelow";
+          MyBigEffect=Spawn(class'TigSplodBlob', Killer,, Victim.Location, Victim.Rotation);
+
+          if (MyBigEffect != None)
+            {
+                MyBigEffect.Instigator = Killer;
+                MyBigEffect.SetTeamSkin();
+            }
   
         }  
 
