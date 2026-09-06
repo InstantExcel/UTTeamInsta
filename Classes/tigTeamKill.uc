@@ -24,7 +24,7 @@ class tigTeamKill extends tigEffect;
 
  var byte MyTeam ;
  var() texture TeamSkins[5] ;
-
+ var sound BigSplodSound;
 
 var() float TimeCurve;
 
@@ -79,6 +79,35 @@ function SetTeam(byte NewTeam)
 
 }
 
+simulated function PostBeginPlay()
+{
+    Super(Projectile).PostBeginPlay();
+
+
+    
+    if (BigSplodSound != None)
+            {
+                PlaySound(BigSplodSound, SLOT_None, 6.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.TeamFFHit", class'Sound'));
+                if (BigSplodSound != None)
+                    PlaySound(BigSplodSound, SLOT_None, 6.0,, 4000.0);
+            }
+
+            if (PlayerPawn(Owner) != None)
+                {
+                    // Plays directly through client headphones/speakers with zero spatial distance drop-off
+                    PlayerPawn(Owner).ClientPlaySound(BigSplodSound);
+                }
+    
+
+ }
+
+
+
 defaultproperties
 {
 
@@ -98,4 +127,5 @@ defaultproperties
       bUnlit=True
       bMeshEnviroMap=True
       ScaleGlow=4
+      BigSplodSound=Sound'TeamInsta.Arghg.TeamFFHit'
 }

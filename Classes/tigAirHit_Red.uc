@@ -3,7 +3,7 @@
 //=============================================================================
 class tigAirHit_Red extends tigEffect;
 
-
+var Sound BigSplodSound;
 
 var() float TimeCurve;
 
@@ -21,12 +21,32 @@ simulated event Tick(float DeltaTime)
     }
 }
 
+simulated function PostBeginPlay()
+{
+    Super(Projectile).PostBeginPlay();
+    
+    if (BigSplodSound != None)
+            {
+                PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
+                if (BigSplodSound != None)
+                    PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+    
+
+ }
+
+
 defaultproperties
 {
       TimeCurve=2.000000
       Physics=PHYS_Rotating
       RemoteRole=ROLE_SimulatedProxy
-      LifeSpan=1.000000
+      LifeSpan=3.000000
       DrawType=DT_Mesh
       Mesh=LodMesh'TeamInsta.jtglobu'
       DrawScale=20.000000

@@ -12,13 +12,36 @@ class TigSplodBlob expands InstaZapBeam;
 #exec MESHMAP NEW MESHMAP=Blobber MESH=Blobber
 #exec MESHMAP SCALE MESHMAP=Blobber X=0.1 Y=0.1 Z=0.2
 
+var sound BigSplodSound;
+
+
+
 simulated function PostBeginPlay()
 {
-    Super.PostBeginPlay();
+    Super(Projectile).PostBeginPlay();
     
     PlayAnim('Kersplode', 1.2);
     SetTeamSkin();
-}
+
+    
+    if (BigSplodSound != None)
+            {
+                PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigMedHit", class'Sound'));
+                if (BigSplodSound != None)
+                    PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+    
+
+ }
+
+
+
+
 
 simulated function AnimEnd()
 {
@@ -41,6 +64,7 @@ defaultproperties
     bNetTemporary=True
     bGameRelevant=True
     RemoteRole=ROLE_SimulatedProxy
+    BigSplodSound='TeamInsta.Arghg.tigMedHit'
 }
 
 

@@ -18,7 +18,7 @@ class tigEffectBigHit expands Effects;
 
  var byte MyTeam ;
  var() texture TeamSkins[5] ;
-
+ var Sound BigSplodSound;
 
  simulated function PostBeginPlay()
 
@@ -27,6 +27,21 @@ class tigEffectBigHit expands Effects;
  Super.PostBeginPlay();
 
     PlayAnim('Splosm', 1.0);
+
+
+    if (BigSplodSound != None)
+            {
+                PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.BigSplosm", class'Sound'));
+                if (BigSplodSound != None)
+                    PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+    
+
  }
 
 
@@ -69,6 +84,8 @@ Destroy();
 
 defaultproperties
 {
+
+    
     Style=STY_Translucent
     MyTeam=0;
     TeamSkins(0)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.RedShield'
@@ -78,4 +95,7 @@ defaultproperties
     DrawType=DT_Mesh
     Mesh=tigSplosm
 	LifeSpan=2;
+    bNetTemporary=True
+    RemoteRole=ROLE_SimulatedProxy
+    BigSplodSound=Sound'TeamInsta.Arghg.BigSplosm'
 }

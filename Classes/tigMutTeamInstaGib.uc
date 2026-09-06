@@ -49,6 +49,9 @@ var float KillerHeight;
 
 var texture SplosmColour[4];
 
+var Sound BigSplodSound;
+var Sound TigShootSound;
+
 function PostBeginPlay()
 {
     Super.PostBeginPlay();
@@ -112,7 +115,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local vector VictimFeetLocation;
     local float BehindDot; // Killer is behind ... 
     local tigEffectBigHit MyBigEffect;
-    local TigSplod MyBigBlob;
+    local TigSplodBlob MyBigBlob;
     local byte MyTeam;
     local rotator UpRot;
     
@@ -170,6 +173,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         // LongShot
         if( Dist > LongShotDist )
         {
+            
+            Victim.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
             Killer.PlayerReplicationInfo.Score += LongShotBonus;
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 2 );
             debugBonusText="LongShot";
@@ -179,6 +184,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  Dist < PointBlankDist
         &&  LocPointBlankAngle > ConvertArc(PointBlankArc)
         ){
+            Victim.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
             Killer.PlayerReplicationInfo.Score += PointBlankBonus;
             Killer.ReceiveLocalizedMessage( BonusMsgClass, 1 );
             debugBonusText="PointBlank";
@@ -287,8 +293,12 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         }  
 
 
+
+
                 // Debug log
         Log( "ScoreKill"
+        @ "[" $ Level.Year $ "-" $ Level.Month $ "-" $ Level.Day @ Level.Hour $ ":" $ Level.Minute $ "]"
+            @ "[" $ Level.GetURLMap() $ "]"
             @Level.TimeSeconds
             @"K=["
                 $Killer.GetHumanName()
@@ -324,6 +334,32 @@ auto state RegisterDamageMutator
 Begin:
     Level.Game.RegisterDamageMutator(self);
     GotoState('');
+}
+
+
+function Mutate(string MutateString, PlayerPawn Sender)
+{
+    if (MutateString ~= "TestBigSound")
+    {
+        if (Sender != None)
+        {
+            Sender.ClientMessage("Testing Mutator Sound: " $ BigSplodSound);
+
+            if (BigSplodSound != None)
+            {
+                Sender.PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.BigSplosm", class'Sound'));
+                if (BigSplodSound != None)
+                    Sender.PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+            }
+        }
+    }
+
+    Super.Mutate(MutateString, Sender);
 }
 
 defaultproperties
@@ -363,5 +399,10 @@ defaultproperties
       KillerHeight=0.000000
       WeaponName="tigWeapon"
       DefaultWeapon=Class'TeamInsta.tigWeapon'
+    BigSplodSound=Sound'TeamInsta.Arghg.BigSplosm'
+    TigShootSound=Sound'TeamInsta.Arghg.TigShootFx'
+    
+
+
       
 }
