@@ -193,6 +193,11 @@ simulated function RenderOverlays(Canvas Canvas)
     //MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
     //MultiSkins[4] = WeaponSkins[GetOwnerTeam()];
 
+    // :: Note for later, if 3rd person  change Skin [0]  for team, else change [2] 
+    //MultiSkins[0]=Texture'TeamInsta.GunSixSkin1'
+    //MultiSkins[1]=Texture'TeamInsta.GunSixSkin2'
+    //MultiSkins[2]=Texture'TeamInsta.GunSixSkin3'
+
     Super.RenderOverlays(Canvas);
 }
 
@@ -217,6 +222,35 @@ simulated function byte GetOwnerTeam()
 }
 
 
+function TraceFire( float Accuracy )
+{
+    local vector HitLocation, HitNormal, StartTrace, EndTrace, X, Y, Z;
+    local actor Other;
+    local Pawn PawnOwner;
+
+    PawnOwner = Pawn(Owner);
+
+    Owner.MakeNoise(PawnOwner.SoundDampening);
+    GetAxes(PawnOwner.ViewRotation, X, Y, Z); 
+    
+    StartTrace = PawnOwner.Location + PawnOwner.Eyeheight * vect(0,0,1); 
+    
+    // Check if the shooter is a human player
+    if ( PawnOwner.IsA('PlayerPawn') )
+    {
+        // Human: Bypass AdjustAim and shoot exactly down the crosshair
+        X = vector(PawnOwner.ViewRotation);
+    }
+    else
+    {
+        // Bot: Force them to use AdjustAim so difficulty levels apply
+        X = vector(PawnOwner.AdjustAim(1000000, StartTrace, 2*AimError, False, False));	
+    }
+    
+    EndTrace = StartTrace + (10000 * X); 
+    Other = PawnOwner.TraceShot(HitLocation, HitNormal, EndTrace, StartTrace);
+    ProcessTraceHit(Other, HitLocation, HitNormal, X, Y, Z);
+}
 
 
 function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
@@ -257,7 +291,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
 
 
-    StartTrace = Pawn(Owner).Location + Pawn(Owner).EyeHeight * vect(0,0,1);
+    StartTrace = Pawn(Owner).Location; //+ Pawn(Owner).EyeHeight * vect(0,0,1);
     AimRotation = Pawn(Owner).ViewRotation;
 
     //SpawnBeam(StartTrace, HitLocation, AimRotation);
@@ -267,6 +301,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     // Self Immolate if in pain zone facing down
 
     // Check if Killer exists and is inside a zone
+
+ 
     if (Killer != None && Killer.Region.Zone != None)
     {
         KillerZone = Killer.Region.Zone;
@@ -390,6 +426,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                 }
             }
         }
+
+   
     }
     else if( Victim != None && Victim.PlayerReplicationInfo != None )
     {
@@ -438,7 +476,6 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         }
     }
 
-
     // Air Hit!!
     if( Victim != None && Victim.Physics == PHYS_Falling  )
     {
@@ -449,7 +486,6 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
        Victim.PlaySound(tigMedHit, SLOT_None, 1.0);
     }
-
 
     // Spawn Wall Glow thing (Skip Pawns and Skip Skybox / FakeBackdrop surfaces)
     if( !Other.bIsPawn )
@@ -466,7 +502,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     {
         Other.TakeDamage(HitDamage, Pawn(Owner), HitLocation, 60000.0*X, MyDamageType);
     }
-
+     
 }
 
 
@@ -528,9 +564,9 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
 function BecomePickup()
 {
     Super.BecomePickup();
-    MultiSkins[0]=Texture'TeamInsta.Skins.gnskn2';
-    MultiSkins[1]=Texture'TeamInsta.Skins.gnskn1';
-    Mesh=LodMesh'TeamInsta.jrmtigpm';
+    //MultiSkins[0]=Texture'TeamInsta.Skins.gnskn2';
+    //MultiSkins[1]=Texture'TeamInsta.Skins.gnskn1';
+    Mesh=PickupViewMesh ;// LodMesh'TeamInsta.jrmtigpm';
 }
 
 
@@ -559,7 +595,9 @@ defaultproperties
       ShockBeamClass(2)=Class'TeamInsta.tigShockBeam_Green'
       ShockBeamClass(3)=Class'TeamInsta.tigShockBeam_Gold'
       //PlayerViewOffset=(X=48.000000,Y=-15,Z=-30.000000)
-      PlayerViewOffset=(X=15,Y=-10,Z=-25)
+      PlayerViewOffset=(X=24,Y=-19,Z=-25)
+      //PlayerViewOffset=(X=0,Y=0,Z=0)
+      WeaponFireOffset=(X=0,Y=0,Z=0)
       PlayerViewMesh=LodMesh'TeamInsta.TIGnPlayerNew'
       PlayerViewScale=0.8
       PickupViewMesh=LodMesh'TeamInsta.TIGnPickUpNew'
@@ -567,8 +605,8 @@ defaultproperties
       ThirdPersonMesh=LodMesh'TeamInsta.TIGnPickUpNew'
       ThirdPersonScale=0.25
       StatusIcon=Texture'TeamInsta.Skins.teamesricon'
-      MultiSkins(0)=Texture'TeamInsta.Skins.gnskn2'
-      MultiSkins(1)=Texture'TeamInsta.Skins.gnskn1'
+  
+      
     BigSplodSound=Sound'TeamInsta.Arghg.BigSplosm'
     TigShootSound=Sound'TeamInsta.Arghg.TigShootFx'
     FireSound=Sound'TeamInsta.Arghg.TigShootFx'

@@ -36,7 +36,7 @@ defaultproperties
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=4.000000
       Skin=Texture'TeamInsta.Skins.blingj0'
-      DrawScale=2.000000
+      DrawScale=4.000000
       SpriteProjForward=30.000000
       LightType=LT_Steady
       LightEffect=LE_NonIncidence

@@ -1,7 +1,7 @@
 //=============================================================================
 // tigTestGun.
 //=============================================================================
-class tigTestGun expands actor;
+class tigTestGun expands Decoration;
 
 #exec MESH IMPORT MESH=TempGunTig ANIVFILE=Models\tigTestGun_a.3d DATAFILE=Models\tigTestGun_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
 #exec MESH ORIGIN MESH=TempGunTig X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
