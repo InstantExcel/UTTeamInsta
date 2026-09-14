@@ -1,8 +1,14 @@
 //=============================================================================
 // SuperShockRifle.
 //=============================================================================
-class tigWeapon extends SuperShockRifle;
 
+
+//class tigWeapon extends SuperShockRifle;
+
+class tigWeapon extends SuperShockRifle config(user);
+
+// True = perfect center screen, False = original UT99 AdjustAim
+var config bool bPerfectAim;
 #exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
@@ -20,6 +26,13 @@ class tigWeapon extends SuperShockRifle;
 #exec TEXTURE IMPORT NAME=bigbling1 FILE=Textures\bigbling1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling2 FILE=Textures\bigbling2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins FLAGS=2
+
+#exec TEXTURE IMPORT NAME=gun_glass_n00 FILE=Textures\gun_glass_n00.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gun_glass_n01 FILE=Textures\gun_glass_n01.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gun_glass_n02 FILE=Textures\gun_glass_n02.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gun_glass_n03 FILE=Textures\gun_glass_n03.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gun_glass_n04 FILE=Textures\gun_glass_n04.pcx GROUP=Skins FLAGS=2
+
 //#exec TEXTURE IMPORT NAME=instgnsknj FILE=Textures\instgunskin.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn1 FILE=Textures\gnskn1.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn2 FILE=Textures\gnskn2.bmp GROUP=Skins FLAGS=2
@@ -180,18 +193,16 @@ simulated function PostBeginPlay()
 simulated function BringUp()
 {
     Super.BringUp();
-    //MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
-    //MultiSkins[4] = WeaponSkins[GetOwnerTeam()];
-
-    //PlayCockingSound(); 
+    MultiSkins[2] = WeaponSkins[GetOwnerTeam()];
+    MultiSkins[3] = WeaponSkins[GetOwnerTeam()];
 
 }
 
 simulated function RenderOverlays(Canvas Canvas)
 {
 
-    //MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
-    //MultiSkins[4] = WeaponSkins[GetOwnerTeam()];
+    MultiSkins[2] = WeaponSkins[GetOwnerTeam()];
+    MultiSkins[3] = WeaponSkins[GetOwnerTeam()];
 
     // :: Note for later, if 3rd person  change Skin [0]  for team, else change [2] 
     //MultiSkins[0]=Texture'TeamInsta.GunSixSkin1'
@@ -221,7 +232,6 @@ simulated function byte GetOwnerTeam()
     return 4; 
 }
 
-
 function TraceFire( float Accuracy )
 {
     local vector HitLocation, HitNormal, StartTrace, EndTrace, X, Y, Z;
@@ -229,21 +239,18 @@ function TraceFire( float Accuracy )
     local Pawn PawnOwner;
 
     PawnOwner = Pawn(Owner);
-
     Owner.MakeNoise(PawnOwner.SoundDampening);
     GetAxes(PawnOwner.ViewRotation, X, Y, Z); 
     
     StartTrace = PawnOwner.Location + PawnOwner.Eyeheight * vect(0,0,1); 
     
-    // Check if the shooter is a human player
-    if ( PawnOwner.IsA('PlayerPawn') )
+    if ( bPerfectAim  && PawnOwner.IsA('PlayerPawn') )
     {
-        // Human: Bypass AdjustAim and shoot exactly down the crosshair
         X = vector(PawnOwner.ViewRotation);
     }
     else
     {
-        // Bot: Force them to use AdjustAim so difficulty levels apply
+        // Bots, or humans with bPerfectAim set to false, use standard AdjustAim
         X = vector(PawnOwner.AdjustAim(1000000, StartTrace, 2*AimError, False, False));	
     }
     
@@ -251,7 +258,6 @@ function TraceFire( float Accuracy )
     Other = PawnOwner.TraceShot(HitLocation, HitNormal, EndTrace, StartTrace);
     ProcessTraceHit(Other, HitLocation, HitNormal, X, Y, Z);
 }
-
 
 function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
 {
@@ -537,7 +543,8 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
     if (NumPoints >= 1)
     {
         SmokeRotation.Roll = Rand(65535);
-        Smoke = tigShockBeam_Red(Spawn(ShockBeamClass[MyTeam],,, SmokeLocation, SmokeRotation));
+        Smoke = Spawn(class'tigShockBeam_Red',,, SmokeLocation, SmokeRotation);
+        Smoke.SetTeam(MyTeam) ;
         if (Smoke != None)
         {
             Smoke.MoveAmount = DVector / NumPoints;
@@ -573,11 +580,11 @@ function BecomePickup()
 
 defaultproperties
 {
-      WeaponSkins(0)=Texture'TeamInsta.Skins.gnskn2t_0'
-      WeaponSkins(1)=Texture'TeamInsta.Skins.gnskn2t_1'
-      WeaponSkins(2)=Texture'TeamInsta.Skins.gnskn2t_2'
-      WeaponSkins(3)=Texture'TeamInsta.Skins.gnskn2t_3'
-      WeaponSkins(4)=Texture'TeamInsta.Skins.gnskn2' 
+      WeaponSkins(0)=Texture'TeamInsta.Skins.gun_glass_n00'
+      WeaponSkins(1)=Texture'TeamInsta.Skins.gun_glass_n01'
+      WeaponSkins(2)=Texture'TeamInsta.Skins.gun_glass_n02'
+      WeaponSkins(3)=Texture'TeamInsta.Skins.gun_glass_n03'
+      WeaponSkins(4)=Texture'TeamInsta.Skins.gun_glass_n04'
       RingClass(0)=Class'TeamInsta.tigRing_Red'
       RingClass(1)=Class'TeamInsta.tigRing_Blue'
       RingClass(2)=Class'TeamInsta.tigRing_Green'
@@ -594,18 +601,23 @@ defaultproperties
       ShockBeamClass(1)=Class'TeamInsta.tigShockBeam_Blue'
       ShockBeamClass(2)=Class'TeamInsta.tigShockBeam_Green'
       ShockBeamClass(3)=Class'TeamInsta.tigShockBeam_Gold'
-      //PlayerViewOffset=(X=48.000000,Y=-15,Z=-30.000000)
-      PlayerViewOffset=(X=24,Y=-19,Z=-25)
-      //PlayerViewOffset=(X=0,Y=0,Z=0)
+      Mesh=LodMesh'TeamInsta.TIGnPlayerNew';
+
       WeaponFireOffset=(X=0,Y=0,Z=0)
       PlayerViewMesh=LodMesh'TeamInsta.TIGnPlayerNew'
-      PlayerViewScale=0.8
+      PlayerViewOffset=(X=2,Y=-7,Z=-10)
+      PlayerViewScale=0.5
+      
       PickupViewMesh=LodMesh'TeamInsta.TIGnPickUpNew'
       PickupViewScale=1
-      ThirdPersonMesh=LodMesh'TeamInsta.TIGnPickUpNew'
-      ThirdPersonScale=0.25
+      ThirdPersonMesh=LodMesh'TeamInsta.TIGnPlayerNew'
+      ThirdPersonScale=1
       StatusIcon=Texture'TeamInsta.Skins.teamesricon'
   
+
+     MultiSkins[0] = Texture'TeamInsta.Skins.GunSixSkin1'
+     MultiSkins[1] = Texture'TeamInsta.Skins.GunSixSkin2'
+     MultiSkins[2] = Texture'TeamInsta.Skins.gun_glass_n04'
       
     BigSplodSound=Sound'TeamInsta.Arghg.BigSplosm'
     TigShootSound=Sound'TeamInsta.Arghg.TigShootFx'

@@ -22,9 +22,7 @@ class tigTeamKill extends tigEffect;
 #exec MESHMAP SETTEXTURE MESHMAP=jtglobu NUM=1 TEXTURE=glbskn_0
 
 
- var byte MyTeam ;
- var() texture TeamSkins[5] ;
- var sound BigSplodSound;
+ 
 
 var() float TimeCurve;
 
@@ -59,25 +57,6 @@ simulated event Tick(float DeltaTime)
     }
 }
 
-function SetTeam(byte NewTeam)
-{
-
-    
-
-    if ( NewTeam >=0  &&  NewTeam  <4  )        
-    {
-    MyTeam = NewTeam;
-    }
-    else
-    {
-    MyTeam=0;
-    }
-
-    Texture= TeamSkins[MyTeam];
-    Skin= TeamSkins[MyTeam];
-    MultiSkins[0]= TeamSkins[MyTeam];
-
-}
 
 simulated function PostBeginPlay()
 {
@@ -85,22 +64,22 @@ simulated function PostBeginPlay()
 
 
     
-    if (BigSplodSound != None)
+    if (tigEffectSound != None)
             {
-                PlaySound(BigSplodSound, SLOT_None, 6.0,, 2000.0);
+                PlaySound(tigEffectSound, SLOT_None, 6.0,, 2000.0);
             }
             else
             {
                 // Fallback in case defaultproperty failed to bind
-                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.TeamFFHit", class'Sound'));
-                if (BigSplodSound != None)
-                    PlaySound(BigSplodSound, SLOT_None, 6.0,, 4000.0);
+                tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.TeamFFHit", class'Sound'));
+                if (tigEffectSound != None)
+                    PlaySound(tigEffectSound, SLOT_None, 6.0,, 4000.0);
             }
 
             if (PlayerPawn(Owner) != None)
                 {
                     // Plays directly through client headphones/speakers with zero spatial distance drop-off
-                    PlayerPawn(Owner).ClientPlaySound(BigSplodSound);
+                    PlayerPawn(Owner).ClientPlaySound(tigEffectSound);
                 }
     
 
@@ -127,5 +106,5 @@ defaultproperties
       bUnlit=True
       bMeshEnviroMap=True
       ScaleGlow=4
-      BigSplodSound=Sound'TeamInsta.Arghg.TeamFFHit'
+      tigEffectSound=Sound'TeamInsta.Arghg.TeamFFHit'
 }

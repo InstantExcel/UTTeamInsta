@@ -56,6 +56,12 @@ defaultproperties
       Style=STY_None
       Skin=Texture'TeamInsta.Skins.tringsk0'
       Mesh=LodMesh'Botpack.UTsRingex'
+      MultiSkinSlot=0;
+        TeamSkins(0)=Texture'TeamInsta.Skins.tringsk0'
+        TeamSkins(1)=Texture'TeamInsta.Skins.tringsk1'
+        TeamSkins(2)=Texture'TeamInsta.Skins.tringsk2'
+        TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
+        TeamSkins(4)=Texture'TeamInsta.Skins.tringsk0'  // FIX MEEE 
       DrawScale=0.700000
       ScaleGlow=1.100000
       AmbientGlow=255
