@@ -31,7 +31,39 @@ class tigWeapon extends SuperShockRifle;
 
 
 
+#exec MESH IMPORT MESH=TempGunTig ANIVFILE=Models\tigTestGun_a.3d DATAFILE=Models\tigTestGun_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=TempGunTig X=0 Y=0 Z=0 YAW=64 PITCH=0 ROLL=0
+
+/*
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=ALL    STARTFRAME=0 NUMFRAMES=52 RATE=24
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+*/
+
+
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=All       STARTFRAME=0  NUMFRAMES=52
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Select    STARTFRAME=0  NUMFRAMES=19 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Still     STARTFRAME=19 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Down      STARTFRAME=17 NUMFRAMES=7  RATE=27
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Still2    STARTFRAME=28 NUMFRAMES=2
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Fire1     STARTFRAME=29 NUMFRAMES=5  RATE=21
+#exec MESH SEQUENCE MESH=TempGunTig SEQ=Fire2     STARTFRAME=35 NUMFRAMES=10  RATE=42
+
+
+
+#exec MESHMAP NEW MESHMAP=TempGunTig MESH=TempGunTig
+#exec MESHMAP SCALE MESHMAP=TempGunTig X=0.1 Y=0.1 Z=0.2
+
+
+#exec MESHMAP SETTEXTURE MESHMAP=TempGunTig NUM=0 TEXTURE=gnskn1
+#exec MESHMAP SETTEXTURE MESHMAP=TempGunTig NUM=1 TEXTURE=gnskn1
+#exec MESHMAP SETTEXTURE MESHMAP=TempGunTig NUM=2 TEXTURE=gnskn1
+
+
+
+
+
 //********************
+
 #exec MESH IMPORT MESH=jrmtigpm ANIVFILE=MODELS\jrmtigpm_a.3d DATAFILE=MODELS\jrmtigpm_d.3d X=0 Y=0 Z=0
 #exec MESH ORIGIN MESH=jrmtigpm X=0 Y=0 Z=0
 
@@ -62,7 +94,6 @@ class tigWeapon extends SuperShockRifle;
 #exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=2 TEXTURE=gnskn3
 
 
-//
 #exec MESH IMPORT MESH=jrmtigplayer ANIVFILE=MODELS\jrmtigplayer_a.3d DATAFILE=MODELS\jrmtigplayer_d.3d X=0 Y=0 Z=0
 #exec MESH ORIGIN MESH=jrmtigplayer X=0 Y=0 Z=0
 
@@ -78,6 +109,32 @@ class tigWeapon extends SuperShockRifle;
 #exec MESHMAP SETTEXTURE MESHMAP=jrmtigplayer NUM=0 TEXTURE=gnskn2
 
 
+#exec MESH IMPORT MESH=NewGunJRM ANIVFILE=Models\CoolGunMeshNew_a.3d DATAFILE=Models\CoolGunMeshNew_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=NewGunJRM X=0 Y=0 Z=0 YAW=64 PITCH=0 ROLL=0
+
+
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=All STARTFRAME=0 NUMFRAMES=53
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Select    STARTFRAME=0  NUMFRAMES=15 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Still     STARTFRAME=15 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=24
+
+#exec MESHMAP NEW MESHMAP=NewGunJRM MESH=NewGunJRM
+#exec MESHMAP SCALE MESHMAP=NewGunJRM X=0.1 Y=0.1 Z=0.2
+
+#exec TEXTURE IMPORT NAME=gnsknNew FILE=Textures\gnsknNew.bmp GROUP=Skins FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=NewGunJRM NUM=0 TEXTURE=gnsknNew
+
+
+#exec TEXTURE IMPORT NAME=TMglss_0 FILE=Textures\glss_00.bmp GROUP=Skins FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=NewGunJRM NUM=3 TEXTURE=TMglss_0
+
+
+
+
+
 
 // :: Sound IMPORT ::
 
@@ -89,11 +146,7 @@ class tigWeapon extends SuperShockRifle;
 #exec AUDIO IMPORT FILE="Sounds\tigMedHit.wav"      NAME="tigMedHit" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigSmallHit.wav"    NAME="tigSmallHit" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigRicochet.wav"    NAME="tigRicochet" GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\tigSelectSound.wav"     NAME="tigSelectSound" GROUP="Arghg"
-
-
-// Loads TeamInstaSounds.uax and embeds its contents straight into TeamInsta.u
-//#exec OBJ LOAD FILE="..\Sounds\TeamInstaSounds.uax" PACKAGE=TeamInsta
+#exec AUDIO IMPORT FILE="Sounds\tigSelectSound.wav" NAME="tigSelectSound" GROUP="Arghg"
 
 var Sound BigSplodSound;
 var Sound TigShootSound;
@@ -113,7 +166,7 @@ simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
 
-    // Direct Dynamic Load Fix
+    // :: AAAA 
     BigSplodSound     = Sound(DynamicLoadObject("TeamInsta.Arghg.BigSplosm", class'Sound'));
     TigShootSound     = Sound(DynamicLoadObject("TeamInsta.Arghg.TigShootFx", class'Sound'));
     FriendlyFireSound = Sound(DynamicLoadObject("TeamInsta.Arghg.TeamFFHit", class'Sound'));
@@ -127,15 +180,19 @@ simulated function PostBeginPlay()
 simulated function BringUp()
 {
     Super.BringUp();
-    MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
+    //MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
+    //MultiSkins[4] = WeaponSkins[GetOwnerTeam()];
+
     //PlayCockingSound(); 
 
 }
 
 simulated function RenderOverlays(Canvas Canvas)
 {
-    // Ensures skin stays up to date dynamically on client screens
-    MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
+
+    //MultiSkins[0] = WeaponSkins[GetOwnerTeam()];
+    //MultiSkins[4] = WeaponSkins[GetOwnerTeam()];
+
     Super.RenderOverlays(Canvas);
 }
 
@@ -158,6 +215,8 @@ simulated function byte GetOwnerTeam()
     // Default/Fallback skin index for Deathmatch or non-team modes
     return 4; 
 }
+
+
 
 
 function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
@@ -499,12 +558,14 @@ defaultproperties
       ShockBeamClass(1)=Class'TeamInsta.tigShockBeam_Blue'
       ShockBeamClass(2)=Class'TeamInsta.tigShockBeam_Green'
       ShockBeamClass(3)=Class'TeamInsta.tigShockBeam_Gold'
-      PlayerViewOffset=(X=0.000000,Y=-1.300000,Z=-7.000000)
-      PlayerViewMesh=LodMesh'TeamInsta.jrmtig3rd'
-      PlayerViewScale=0.500000
-      PickupViewMesh=LodMesh'TeamInsta.jrmtigpm'
-      PickupViewScale=0.750000
-      ThirdPersonMesh=LodMesh'TeamInsta.jrmtig3rd'
+      //PlayerViewOffset=(X=48.000000,Y=-15,Z=-30.000000)
+      PlayerViewOffset=(X=15,Y=-10,Z=-25)
+      PlayerViewMesh=LodMesh'TeamInsta.TIGnPlayerNew'
+      PlayerViewScale=0.8
+      PickupViewMesh=LodMesh'TeamInsta.TIGnPickUpNew'
+      PickupViewScale=1
+      ThirdPersonMesh=LodMesh'TeamInsta.TIGnPickUpNew'
+      ThirdPersonScale=0.25
       StatusIcon=Texture'TeamInsta.Skins.teamesricon'
       MultiSkins(0)=Texture'TeamInsta.Skins.gnskn2'
       MultiSkins(1)=Texture'TeamInsta.Skins.gnskn1'

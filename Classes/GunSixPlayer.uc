@@ -1,0 +1,43 @@
+//=============================================================================
+// GunSixPlayer.
+//=============================================================================
+class GunSixPlayer expands Decoration;
+
+#exec MESH IMPORT MESH=TIGnPlayerNew ANIVFILE=Models\GunSixPlayer_a.3d DATAFILE=Models\GunSixPlayer_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+//#exec MESH ORIGIN MESH=TIGnPlayerNew X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+#exec MESH ORIGIN MESH=TIGnPlayerNew X=-48 Y=15 Z=30 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=ALL    STARTFRAME=0 NUMFRAMES=110 RATE=24
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+
+
+
+#exec MESHMAP NEW MESHMAP=TIGnPlayerNew MESH=TIGnPlayerNew
+#exec MESHMAP SCALE MESHMAP=TIGnPlayerNew X=0.1 Y=0.1 Z=0.2
+
+#exec TEXTURE IMPORT NAME=GunSixSkin1 FILE=Textures\GunSixSkin1.pcx GROUP=Skins FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=0 TEXTURE=GunSixSkin1
+
+#exec TEXTURE IMPORT NAME=GunSixSkin2 FILE=Textures\GunSixSkin2.PCX GROUP=Skins FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=1 TEXTURE=GunSixSkin2
+
+#exec TEXTURE IMPORT NAME=GunSixSkin3 FILE=Textures\GunSixSkin3.PCX GROUP=Skins FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=2 TEXTURE=GunSixSkin3
+
+#exec TEXTURE IMPORT NAME=GunSixSkin3 FILE=Textures\GunSixSkin3.PCX GROUP=Skins FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=3 TEXTURE=GunSixSkin3
+
+
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=All       STARTFRAME=0 NUMFRAMES=101
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Select    STARTFRAME=15  NUMFRAMES=20 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Still     STARTFRAME=30 NUMFRAMES=16
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Down      STARTFRAME=0 NUMFRAMES=16  RATE=27
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Still2    STARTFRAME=80 NUMFRAMES=20
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Fire1     STARTFRAME=50 NUMFRAMES=9  RATE=22
+#exec MESH SEQUENCE MESH=TIGnPlayerNew SEQ=Fire2     STARTFRAME=60 NUMFRAMES=9  RATE=24
+
+defaultproperties
+{
+    DrawType=DT_Mesh
+    Mesh=TIGnPlayerNew
+}

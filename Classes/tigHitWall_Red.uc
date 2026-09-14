@@ -32,16 +32,16 @@ defaultproperties
 {
       LightCurve=2.000000
       FlashClass=Class'TeamInsta.tigHitWallFlash_Red'
-      CoronaTimeCurve=4.000000
+      CoronaTimeCurve=2.000000
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=4.000000
       Skin=Texture'TeamInsta.Skins.blingj0'
-      DrawScale=4.000000
+      DrawScale=2.000000
       SpriteProjForward=30.000000
       LightType=LT_Steady
       LightEffect=LE_NonIncidence
-      LightBrightness=255
-      LightRadius=8
+      LightBrightness=220
+      LightRadius=6
       LightPeriod=255
       bCorona=True
 }
