@@ -14,18 +14,22 @@ var config bool bPerfectAim;
 #exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin2 FILE=Textures\beamskin2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin3 FILE=Textures\beamskin3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskin4 FILE=Textures\beamskin4.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=tringsk0 FILE=Textures\tringsk0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=tringsk1 FILE=Textures\tringsk1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=tringsk2 FILE=Textures\tringsk2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=tringsk3 FILE=Textures\tringsk3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=tringsk4 FILE=Textures\tringsk4.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=blingj0 FILE=Textures\blingj0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=blingj1 FILE=Textures\blingj1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=blingj2 FILE=Textures\blingj2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=blingj3 FILE=Textures\blingj3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=blingj4 FILE=Textures\blingj4.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling0 FILE=Textures\bigbling0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling1 FILE=Textures\bigbling1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling2 FILE=Textures\bigbling2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=bigbling4 FILE=Textures\bigbling4.pcx GROUP=Skins FLAGS=2
 
 #exec TEXTURE IMPORT NAME=gun_glass_n00 FILE=Textures\gun_glass_n00.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gun_glass_n01 FILE=Textures\gun_glass_n01.pcx GROUP=Skins FLAGS=2
@@ -41,8 +45,6 @@ var config bool bPerfectAim;
 #exec TEXTURE IMPORT NAME=gnskn2t_1 FILE=Textures\gnskn2t_1.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn2t_2 FILE=Textures\gnskn2t_2.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn2t_3 FILE=Textures\gnskn2t_3.bmp GROUP=Skins FLAGS=2
-
-
 
 #exec MESH IMPORT MESH=TempGunTig ANIVFILE=Models\tigTestGun_a.3d DATAFILE=Models\tigTestGun_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
 #exec MESH ORIGIN MESH=TempGunTig X=0 Y=0 Z=0 YAW=64 PITCH=0 ROLL=0
@@ -160,7 +162,10 @@ var config bool bPerfectAim;
 #exec AUDIO IMPORT FILE="Sounds\tigSmallHit.wav"    NAME="tigSmallHit" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigRicochet.wav"    NAME="tigRicochet" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigSelectSound.wav" NAME="tigSelectSound" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigblipsloop.wav"   NAME="tigblipsloop" GROUP="Arghg"
 
+
+var byte MyTeam ;
 var Sound BigSplodSound;
 var Sound TigShootSound;
 var Sound FriendlyFireSound;
@@ -169,10 +174,15 @@ var Sound tigMedHit;
 var Sound tigRicochet;
 
 var Texture WeaponSkins[5];
-var class<Effects> RingClass[4];
-var class<Effects> AirHitClass[4];
+var tigFXring MyRingFx;
+//var class<Effects> AirHitClass[4];
 var class<Effects> HitWallClass[4];
 var class<Effects> ShockBeamClass[4];
+var tigTeamKill TeamKillMesh;
+var tigNoGoreKill ShadowMesh;
+var tigNoGoreKillParticle ShadowMeshPtl;
+var tigEffect SplodBlobFx; 
+var tigEffect AirHitFX; 
 
 
 simulated function PostBeginPlay()
@@ -195,12 +205,13 @@ simulated function BringUp()
     Super.BringUp();
     MultiSkins[2] = WeaponSkins[GetOwnerTeam()];
     MultiSkins[3] = WeaponSkins[GetOwnerTeam()];
+    UpdateTeam();
 
 }
 
 simulated function RenderOverlays(Canvas Canvas)
 {
-
+    UpdateTeam();
     MultiSkins[2] = WeaponSkins[GetOwnerTeam()];
     MultiSkins[3] = WeaponSkins[GetOwnerTeam()];
 
@@ -242,6 +253,13 @@ function TraceFire( float Accuracy )
     Owner.MakeNoise(PawnOwner.SoundDampening);
     GetAxes(PawnOwner.ViewRotation, X, Y, Z); 
     
+
+    if (PawnOwner !=None &&  PawnOwner.PlayerReplicationInfo !=None )
+    {
+    MyTeam = PawnOwner.PlayerReplicationInfo.Team;
+    }
+    
+
     StartTrace = PawnOwner.Location + PawnOwner.Eyeheight * vect(0,0,1); 
     
     if ( bPerfectAim  && PawnOwner.IsA('PlayerPawn') )
@@ -266,8 +284,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local Vector StartTrace;
     local Rotator AimRotation;
     local Pawn Killer,Victim;
-    local tigTeamKill TeamKillMesh;
-    local byte MyTeam, OtherTeam;
+
+    local byte OtherTeam;
     local string MySurfFlags;
     local rotator RandomRot;
     local InstaZapBeam Beam;
@@ -286,7 +304,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local Carcass VictimCarcass;
     local Actor TargetGib;
     local Chunk G;
-    local Actor MySplod; 
+    local tigEffect MySplod; 
 
     local int j;
     local rotator RandRot;
@@ -323,9 +341,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             {
                 // Spawn explosion effect at player
                 MySplod = Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
-                
+                MySplod.SetTeam(MyTeam);
 
-                MySplod.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
+                //MySplod.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
 
                 Killer.Velocity =vect(0,0,-400);
                  
@@ -352,7 +370,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
                         // Spawn outer explosion
                         MySplod=Spawn(class'TigSplodBlob', Killer,, SplodPos, Killer.Rotation);
-                        MySplod.DrawScale =MySplod.DrawScale *0.5;
+                        MySplod.DrawScale =MySplod.DrawScale *4.5;
+                        MySplod.SetTeam(MyTeam);
                     }
 
                
@@ -380,8 +399,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
     {
     
-
-        Spawn(class'TigSplodBlob', Killer,, HitLocation, rotator(HitNormal));
+    SplodBlobFx =Spawn(class'TigSplodBlob', Killer,, HitLocation, rotator(HitNormal));
+    SplodBlobFx.SetTeam(MyTeam);
+    SplodBlobFx.DrawScale=0.99;
                 
         // Direct shot calculation using shot direction (X) and surface normal
 
@@ -390,7 +410,10 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         if (HitAngle < -0.95)
         {
             // Direct impact: Spawn Air Hit / Explosion effect, no ricochet beam
-            Spawn(AirHitClass[MyTeam],,, HitLocation + HitNormal * 8, rotator(HitNormal));
+            AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
+            AirHitFX.SetTeam(MyTeam);
+            AirHitFX.DrawScale=0.55;
+
 
         }
    // Glancing / Shallow Angle
@@ -406,7 +429,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             {
                 Beam.Instigator = Killer;
                 Beam.Velocity = Vector(BaseRot) * Beam.Speed;
-                Beam.SetTeamSkin();
+                Beam.SetTeam(MyTeam);
             }
 
          
@@ -428,42 +451,36 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                 {
                     Beam.Instigator = Killer;
                     Beam.Velocity = Vector(SpreadRot) * (Beam.Speed * (0.6 + FRand() * 0.4)); // Optional speed variation
-                    Beam.SetTeamSkin();
+                    Beam.SetTeam(MyTeam);
                 }
             }
         }
 
    
     }
-    else if( Victim != None && Victim.PlayerReplicationInfo != None )
-    {
-        OtherTeam = Victim.PlayerReplicationInfo.Team;
-        if( OtherTeam > 3 )
-            OtherTeam = 0;
-    }
 
-    if( Killer != None && Killer.PlayerReplicationInfo != None )
-    {
-        MyTeam = Killer.PlayerReplicationInfo.Team;
-        if( MyTeam > 3 )
-            MyTeam = 0;
-    }
 
-    // Do the awesome beam thing. :) :)
+    // ::: FX BEAM LLL 
     SpawnEffect(HitLocation, Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z);
 
     // Check other is not on same team , then spawn explosion ring
     if( Victim != None && Killer.PlayerReplicationInfo.Team != Victim.PlayerReplicationInfo.Team )
     {
-        Spawn(RingClass[Killer.PlayerReplicationInfo.Team],,, HitLocation+HitNormal*8,rotator(HitNormal));
+
+        //:: tigFXring 
+        MyRingFx=Spawn(class'tigFXring',,, HitLocation+HitNormal*2,rotator(HitNormal));
+        MyRingFx.SetTeam(MyTeam);
+        //Spawn(RingClass[Killer.PlayerReplicationInfo.Team],,, HitLocation+HitNormal*8,rotator(HitNormal));
     }
+
+
 
     // ARGH! I shot my team mate! WTF?!?!
     if (Level.Game != None && Level.Game.bTeamGame)
     {
         if (Killer != None && Victim != None && Killer.PlayerReplicationInfo != None && Victim.PlayerReplicationInfo != None)
         {
-            MyTeam = Killer.PlayerReplicationInfo.Team;
+            
             OtherTeam = Victim.PlayerReplicationInfo.Team;
 
             // Same team hit detected!
@@ -476,7 +493,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
                     
                     
-                   PlaySound(FriendlyFireSound, SLOT_None, 1.0);
+                   
                 }
             }
         }
@@ -485,7 +502,11 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     // Air Hit!!
     if( Victim != None && Victim.Physics == PHYS_Falling  )
     {
-        Spawn(AirHitClass[MyTeam],,, HitLocation+HitNormal*8,Other.Rotation);
+
+            AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
+            AirHitFX.SetTeam(MyTeam);
+            
+        //Spawn(AirHitClass[MyTeam],,, HitLocation+HitNormal*8,Other.Rotation);
 
         //omg mayhem!  an extra carcass!!
         Victim.SpawnGibbedCarcass();
@@ -496,7 +517,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     // Spawn Wall Glow thing (Skip Pawns and Skip Skybox / FakeBackdrop surfaces)
     if( !Other.bIsPawn )
         {
-                //MySurfFlags = GetHitSurfaceFlags(HitLocation, Other.Location);
+                
              WallFx =   Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));
 
             WallFx.PlaySound(tigMedHit, SLOT_None, 1.0);
@@ -506,6 +527,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
     if( Other != self && Other != Owner && Other != None )
     {
+        ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);   
+        ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);   
+        
         Other.TakeDamage(HitDamage, Pawn(Owner), HitLocation, 60000.0*X, MyDamageType);
     }
      
@@ -576,7 +600,21 @@ function BecomePickup()
     Mesh=PickupViewMesh ;// LodMesh'TeamInsta.jrmtigpm';
 }
 
+function UpdateTeam()
+{
+  local Pawn MyOwner;      
+  MyOwner=Pawn(Owner);
 
+  MyTeam=4; //  :: Default ( 4 is no team / Purple )  ::
+
+  if (MyOwner !=None && MyOwner.PlayerReplicationInfo != None)
+  
+  {
+    MyTeam = MyOwner.PlayerReplicationInfo.Team;
+  }
+    
+        
+}
 
 defaultproperties
 {
@@ -585,14 +623,12 @@ defaultproperties
       WeaponSkins(2)=Texture'TeamInsta.Skins.gun_glass_n02'
       WeaponSkins(3)=Texture'TeamInsta.Skins.gun_glass_n03'
       WeaponSkins(4)=Texture'TeamInsta.Skins.gun_glass_n04'
-      RingClass(0)=Class'TeamInsta.tigRing_Red'
-      RingClass(1)=Class'TeamInsta.tigRing_Blue'
-      RingClass(2)=Class'TeamInsta.tigRing_Green'
-      RingClass(3)=Class'TeamInsta.tigRing_Gold'
+      /*
       AirHitClass(0)=Class'TeamInsta.tigAirHit_Red'
       AirHitClass(1)=Class'TeamInsta.tigAirHit_Blue'
       AirHitClass(2)=Class'TeamInsta.tigAirHit_Green'
       AirHitClass(3)=Class'TeamInsta.tigAirHit_Gold'
+      */
       HitWallClass(0)=Class'TeamInsta.tigHitWall_Red'
       HitWallClass(1)=Class'TeamInsta.tigHitWall_Blue'
       HitWallClass(2)=Class'TeamInsta.tigHitWall_Green'

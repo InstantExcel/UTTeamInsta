@@ -14,8 +14,8 @@ class tigTeamKill extends tigEffect;
 
 #exec TEXTURE IMPORT NAME=glbskn_0 FILE=Textures\glbskn_0.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=glbskn_1 FILE=Textures\glbskn_1.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=glbskn_2 FILE=Textures\glbskn_2.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=glbskn_3 FILE=Textures\glbskn_3.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=glbskn_3 FILE=Textures\glbskn_2.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=glbskn_2 FILE=Textures\glbskn_3.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=glbskn_4 FILE=Textures\glbskn_4.bmp GROUP=Skins FLAGS=2
 
 #exec MESHMAP SETTEXTURE MESHMAP=jtglobu NUM=0 TEXTURE=glbskn_0
@@ -86,6 +86,8 @@ simulated function PostBeginPlay()
  }
 
 
+ 
+
 
 defaultproperties
 {
@@ -95,6 +97,7 @@ defaultproperties
       TeamSkins(1)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.BlueShield'
       TeamSkins(2)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.GreenShield'
       TeamSkins(3)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.N_SHIELD'
+      Mesh=LodMesh'Botpack.Boss'
       TimeCurve=4.000000
       bClientAnim=True
       RemoteRole=ROLE_SimulatedProxy

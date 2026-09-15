@@ -287,7 +287,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
           if (MyBigBlob != None)
             {
                 MyBigBlob.Instigator = Killer;
-                MyBigBlob.SetTeamSkin();
+                MyBigBlob.SetTeam(MyTeam);
             }
   
         }  

@@ -1,7 +1,7 @@
 //=============================================================================
 // TigSplodBlob.
 //=============================================================================
-class TigSplodBlob expands InstaZapBeam;
+class TigSplodBlob expands tigEffect;
 
 #exec MESH IMPORT MESH=Blobber ANIVFILE=Models\TigSplodBlob_a.3d DATAFILE=Models\TigSplodBlob_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
 #exec MESH ORIGIN MESH=Blobber X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
@@ -21,8 +21,7 @@ simulated function PostBeginPlay()
     Super(Projectile).PostBeginPlay();
     
     PlayAnim('Kersplode', 1.2);
-    SetTeamSkin();
-
+    
     
     if (BigSplodSound != None)
             {
@@ -51,6 +50,13 @@ simulated function AnimEnd()
 }
 defaultproperties
 {
+    MyTeam=4
+    MultiSkinSlot=0
+    TeamSkins(0)=Texture'TeamInsta.Skins.gnskn2t_0'
+    TeamSkins(1)=Texture'TeamInsta.Skins.gnskn2t_1'
+    TeamSkins(2)=Texture'TeamInsta.Skins.gnskn2t_2'
+    TeamSkins(3)=Texture'TeamInsta.Skins.gnskn2t_3'
+    TeamSkins(4)=Texture'TeamInsta.Skins.gnskn2' 
     DrawType=DT_Mesh
     Mesh=Blobber
     Style=STY_Translucent
@@ -62,7 +68,7 @@ defaultproperties
     InitialLifeSpan=2.800000
     ScaleGlow=1.000000
     bNetTemporary=True
-    bGameRelevant=True
+    bGameRelevant=False
     RemoteRole=ROLE_SimulatedProxy
     BigSplodSound='TeamInsta.Arghg.tigMedHit'
 }
