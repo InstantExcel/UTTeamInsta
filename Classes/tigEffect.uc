@@ -14,6 +14,12 @@ class tigEffect extends Effects
  var sound tigEffectSound;    // :: Generic Instant Effect Sound ( Play at Source )  :: 
  var int MultiSkinSlot;   // :: Flag for Multiskin textures to flip or not.
 
+ simulated function PostBeginPlay()
+{
+    AutoSetTeam();
+}
+
+
 function SetTeam(byte NewTeam)
 {
 
@@ -32,6 +38,16 @@ function SetTeam(byte NewTeam)
     Skin= TeamSkins[MyTeam];
     MultiSkins[MultiSkinSlot]= TeamSkins[MyTeam];
 
+}
+
+function AutoSetTeam()
+{
+    MyTeam=4;
+
+    if (Instigator != None && Instigator.PlayerReplicationInfo != None)
+    {
+        MyTeam = Instigator.PlayerReplicationInfo.Team;
+    }
 }
 
 defaultproperties

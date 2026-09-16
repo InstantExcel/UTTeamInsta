@@ -517,7 +517,10 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     // Spawn Wall Glow thing (Skip Pawns and Skip Skybox / FakeBackdrop surfaces)
     if( !Other.bIsPawn )
         {
-                
+             ///
+
+             AirHitFX =   Spawn(Class'tigMedImpact',,, HitLocation + HitNormal * 2, rotator(HitNormal));
+             AirHitFX.SetTeam(MyTeam);
              WallFx =   Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));
 
             WallFx.PlaySound(tigMedHit, SLOT_None, 1.0);

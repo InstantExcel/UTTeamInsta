@@ -16,8 +16,7 @@ simulated function PostBeginPlay()
 defaultproperties
 {
 
-      
-      TimeCurve=8.000000
+      TimeCurve=2.000000
       bClientAnim=True
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=3.500000

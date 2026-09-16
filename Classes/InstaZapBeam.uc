@@ -19,7 +19,7 @@ class InstaZapBeam expands Projectile;
 
 var float InitialLifeSpan;
 var float MaxDrawScale;
-var tigSmallImpact MyImpactFX;
+var tigEffect MyImpactFX;
 
  var byte MyTeam ;            // :: Team Number reference ::
  var texture TeamSkins[5] ; // :: TeamSkins Placeholders :: 
@@ -84,11 +84,19 @@ simulated function HitWall(vector HitNormal, actor Wall)
 {
 
     // :: Spawn FX
-    MyImpactFX= Spawn(Class'tigSmallImpact',,, Location + HitNormal * -3, rotator(HitNormal));
+    MyImpactFX= Spawn(Class'tigSmallImpact',,, Location + HitNormal * 2, rotator(HitNormal));
     if (MyImpactFX != None) 
     { 
         MyImpactFX.SetTeam (MyTeam) ;
-        MyImpactFX.DrawScale=40;
+        MyImpactFX.DrawScale=60;
+    }
+
+    // :: Spawn FX
+    MyImpactFX= Spawn(Class'tigMedImpact',,, Location + HitNormal * 4, rotator(HitNormal));
+    if (MyImpactFX != None) 
+    { 
+        MyImpactFX.SetTeam (MyTeam) ;
+        
     }
     
     Destroy();
