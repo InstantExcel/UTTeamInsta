@@ -201,7 +201,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         }
 
         // Skeet shot
-        if( VictimPhysics == PHYS_Falling
+        else if( VictimPhysics == PHYS_Falling
         &&  KillerPhysics == PHYS_Walking
         &&  SkeetDiff > SkeetMinHeight
         &&  KillerSpeed < SkeetMaxKillerSpeed
@@ -216,7 +216,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 
         
         //  :: Death from Above oooo :: 
-        if( KillerPhysics == PHYS_Falling
+        else  if( KillerPhysics == PHYS_Falling
         &&  VictimPhysics == PHYS_Walking
         &&  HorizDist < 384
         //&&  KillerSpeed > 100
@@ -255,11 +255,11 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 
                 
         //  :: Death from beHIND ! :: 
-        if( KillerPhysics == PHYS_Walking
+        else if( KillerPhysics == PHYS_Walking
         &&  VictimPhysics == PHYS_Walking
         &&  HorizDist < 150 // cLOSE BY
         &&  KillerSpeed < 4
-        &&  VictimSpeed < 4
+        &&  VictimSpeed < 25
         && Abs(VictimLocation.Z - KillerLocation.Z ) <64
         && BehindDot > 0.75
         
@@ -270,7 +270,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         }
 
         //  :: Death from Belooowww oooo :: 
-        if( 
+        else if( 
         VictimPhysics == PHYS_Walking
         &&  HorizDist < 512
         //&&  KillerSpeed > 100

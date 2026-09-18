@@ -7,8 +7,7 @@
 
 class tigWeapon extends SuperShockRifle config(user);
 
-// True = perfect center screen, False = original UT99 AdjustAim
-var config bool bPerfectAim;
+
 #exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
@@ -45,83 +44,6 @@ var config bool bPerfectAim;
 #exec TEXTURE IMPORT NAME=gnskn2t_1 FILE=Textures\gnskn2t_1.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn2t_2 FILE=Textures\gnskn2t_2.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn2t_3 FILE=Textures\gnskn2t_3.bmp GROUP=Skins FLAGS=2
-
-#exec MESH IMPORT MESH=TempGunTig ANIVFILE=Models\tigTestGun_a.3d DATAFILE=Models\tigTestGun_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
-#exec MESH ORIGIN MESH=TempGunTig X=0 Y=0 Z=0 YAW=64 PITCH=0 ROLL=0
-
-/*
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=ALL    STARTFRAME=0 NUMFRAMES=52 RATE=24
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
-*/
-
-
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=All       STARTFRAME=0  NUMFRAMES=52
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Select    STARTFRAME=0  NUMFRAMES=19 RATE=30 GROUP=Select
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Still     STARTFRAME=19 NUMFRAMES=1
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Down      STARTFRAME=17 NUMFRAMES=7  RATE=27
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Still2    STARTFRAME=28 NUMFRAMES=2
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Fire1     STARTFRAME=29 NUMFRAMES=5  RATE=21
-#exec MESH SEQUENCE MESH=TempGunTig SEQ=Fire2     STARTFRAME=35 NUMFRAMES=10  RATE=42
-
-
-
-#exec MESHMAP NEW MESHMAP=TempGunTig MESH=TempGunTig
-#exec MESHMAP SCALE MESHMAP=TempGunTig X=0.1 Y=0.1 Z=0.2
-
-
-#exec MESHMAP SETTEXTURE MESHMAP=TempGunTig NUM=0 TEXTURE=gnskn1
-#exec MESHMAP SETTEXTURE MESHMAP=TempGunTig NUM=1 TEXTURE=gnskn1
-#exec MESHMAP SETTEXTURE MESHMAP=TempGunTig NUM=2 TEXTURE=gnskn1
-
-
-
-
-
-//********************
-
-#exec MESH IMPORT MESH=jrmtigpm ANIVFILE=MODELS\jrmtigpm_a.3d DATAFILE=MODELS\jrmtigpm_d.3d X=0 Y=0 Z=0
-#exec MESH ORIGIN MESH=jrmtigpm X=0 Y=0 Z=0
-
-#exec MESH SEQUENCE MESH=jrmtigpm SEQ=All STARTFRAME=0 NUMFRAMES=53
-
-#exec MESHMAP NEW MESHMAP=jrmtigpm MESH=jrmtigpm
-#exec MESHMAP SCALE MESHMAP=jrmtigpm X=0.05 Y=0.05 Z=0.1
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtigpm NUM=1 TEXTURE=gnskn1
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtigpm NUM=0 TEXTURE=gnskn2
-
-
-//****************
-
-#exec MESH IMPORT MESH=jrmtig3rd ANIVFILE=MODELS\jrmtig3rd_a.3d DATAFILE=MODELS\jrmtig3rd_d.3d X=0 Y=0 Z=0
-#exec MESH ORIGIN MESH=jrmtig3rd X=0 Y=0 Z=-2
-
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=All STARTFRAME=0 NUMFRAMES=53
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Select    STARTFRAME=0  NUMFRAMES=15 RATE=30 GROUP=Select
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Still     STARTFRAME=15 NUMFRAMES=1
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
-#exec MESH SEQUENCE MESH=jrmtig3rd SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=24
-#exec MESHMAP NEW MESHMAP=jrmtig3rd MESH=jrmtig3rd
-#exec MESHMAP SCALE MESHMAP=jrmtig3rd X=0.05 Y=0.05 Z=0.1
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=1 TEXTURE=gnskn1
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=0 TEXTURE=gnskn2
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtig3rd NUM=2 TEXTURE=gnskn3
-
-
-#exec MESH IMPORT MESH=jrmtigplayer ANIVFILE=MODELS\jrmtigplayer_a.3d DATAFILE=MODELS\jrmtigplayer_d.3d X=0 Y=0 Z=0
-#exec MESH ORIGIN MESH=jrmtigplayer X=0 Y=0 Z=0
-
-#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=All STARTFRAME=0 NUMFRAMES=10
-#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=Still STARTFRAME=0  NUMFRAMES=1
-#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=Fire1 STARTFRAME=1  NUMFRAMES=9  RATE=24
-#exec MESH SEQUENCE MESH=jrmtigplayer SEQ=Fire2 STARTFRAME=1  NUMFRAMES=9  RATE=24
-
-
-#exec MESHMAP NEW MESHMAP=jrmtigplayer MESH=jrmtigplayer
-#exec MESHMAP SCALE MESHMAP=jrmtigplayer X=0.05 Y=0.05 Z=0.1
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtigplayer NUM=1 TEXTURE=gnskn1
-#exec MESHMAP SETTEXTURE MESHMAP=jrmtigplayer NUM=0 TEXTURE=gnskn2
 
 
 #exec MESH IMPORT MESH=NewGunJRM ANIVFILE=Models\CoolGunMeshNew_a.3d DATAFILE=Models\CoolGunMeshNew_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
@@ -164,6 +86,8 @@ var config bool bPerfectAim;
 #exec AUDIO IMPORT FILE="Sounds\tigSelectSound.wav" NAME="tigSelectSound" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigblipsloop.wav"   NAME="tigblipsloop" GROUP="Arghg"
 
+// True = perfect center screen, False = original UT99 AdjustAim
+var config bool bPerfectAim;
 
 var byte MyTeam ;
 var Sound BigSplodSound;
@@ -322,10 +246,19 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
 
     HitAngle = X Dot HitNormal;
-    // Self Immolate if in pain zone facing down
-
-    // Check if Killer exists and is inside a zone
-
+    
+    
+    // :: Low Gore Shadow Spawn
+    if ( Victim !=None && Victim.PlayerReplicationInfo != None )
+    
+    {
+      ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);   
+      ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);   
+    }
+    
+    
+    // ::  Self Immolate if in pain zone facing down ::
+    
  
     if (Killer != None && Killer.Region.Zone != None)
     {
@@ -518,21 +451,23 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     if( !Other.bIsPawn )
         {
              ///
+             
 
-             AirHitFX =   Spawn(Class'tigMedImpact',,, HitLocation + HitNormal * 2, rotator(HitNormal));
-             AirHitFX.SetTeam(MyTeam);
+             AirHitFX =   Spawn(Class'w00tmesh',,, HitLocation  , rotator(HitNormal));
+             AirHitFX =   Spawn(Class'tigSplatSmall',,, HitLocation   , rotator(HitNormal));
+             
+             AirHitFX =   Spawn(Class'Axes_Blender_UT_Small',,, HitLocation , rotator(HitNormal));
+             //AirHitFX.SetTeam(MyTeam);
              WallFx =   Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));
 
-            WallFx.PlaySound(tigMedHit, SLOT_None, 1.0);
+            //WallFx.PlaySound(tigMedHit, SLOT_None, 1.0);
                  
         }
 
 
     if( Other != self && Other != Owner && Other != None )
     {
-        ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);   
-        ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);   
-        
+   
         Other.TakeDamage(HitDamage, Pawn(Owner), HitLocation, 60000.0*X, MyDamageType);
     }
      

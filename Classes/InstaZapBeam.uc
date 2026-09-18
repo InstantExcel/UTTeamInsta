@@ -82,22 +82,18 @@ simulated function AnimEnd()
 
 simulated function HitWall(vector HitNormal, actor Wall)
 {
-
+    MyImpactFX= Spawn(Class'Axes_Blender_UT',,, Location , rotator(HitNormal));
+    
     // :: Spawn FX
-    MyImpactFX= Spawn(Class'tigSmallImpact',,, Location + HitNormal * 2, rotator(HitNormal));
+    MyImpactFX= Spawn(Class'Axes_Blender_UT_Small',,, Location, rotator(HitNormal));
+    
     if (MyImpactFX != None) 
     { 
-        MyImpactFX.SetTeam (MyTeam) ;
-        MyImpactFX.DrawScale=60;
+        //MyImpactFX.SetTeam (MyTeam) ;
+        //MyImpactFX.DrawScale=20;
     }
 
-    // :: Spawn FX
-    MyImpactFX= Spawn(Class'tigMedImpact',,, Location + HitNormal * 4, rotator(HitNormal));
-    if (MyImpactFX != None) 
-    { 
-        MyImpactFX.SetTeam (MyTeam) ;
-        
-    }
+
     
     Destroy();
 }

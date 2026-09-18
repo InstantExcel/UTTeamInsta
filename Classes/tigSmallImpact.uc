@@ -35,10 +35,12 @@ simulated function PostBeginPlay()
     PlayAnim('Splat', 1.0);
     
     // 2. Pitch the mesh 90 degrees so the Z-up top faces the HitNormal
+    /*
     FixedRot = Rotation;
     FixedRot.Roll += 16384; 
     FixedRot.Pitch += 16384; 
     SetRotation(FixedRot);
+    */
 }
 
 simulated function AnimEnd()
