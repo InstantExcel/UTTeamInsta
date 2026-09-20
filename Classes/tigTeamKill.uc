@@ -43,17 +43,7 @@ simulated event Tick(float DeltaTime)
             Fatness = float(default.Fatness) * (TimeAlpha ** TimeCurve);
             ScaleGlow = default.ScaleGlow * (TimeAlpha ** TimeCurve);
         }
-        else if( Owner != None )
-        {
-            Mesh = Owner.Mesh;
-            AnimSequence = Owner.AnimSequence;
-            AnimFrame = Owner.AnimFrame;
-            AnimRate = 0;
-            TweenRate = 0;
-            LightSaturation = 192;
-            default.DrawScale = Owner.DrawScale;
-            Lifespan = default.Lifespan;
-        }
+   
     }
 }
 
@@ -62,25 +52,28 @@ simulated function PostBeginPlay()
 {
     Super(Projectile).PostBeginPlay();
 
+     // :: Match Victim Mesh // 
+    if (Owner != None)
+    {
+        Mesh = Owner.Mesh; 
+        AnimSequence = Owner.AnimSequence;
+        AnimFrame = Owner.AnimFrame;
+        DrawScale = Owner.DrawScale;
+        AnimRate = 0;
+        TweenRate = 0;
+        LightSaturation = 192;
+        default.DrawScale = Owner.DrawScale;
+        Lifespan = default.Lifespan;
+    }
 
     
-    if (tigEffectSound != None)
-            {
-                PlaySound(tigEffectSound, SLOT_None, 6.0,, 2000.0);
-            }
-            else
-            {
-                // Fallback in case defaultproperty failed to bind
-                tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.TeamFFHit", class'Sound'));
-                if (tigEffectSound != None)
-                    PlaySound(tigEffectSound, SLOT_None, 6.0,, 4000.0);
-            }
 
-            if (PlayerPawn(Owner) != None)
-                {
-                    // Plays directly through client headphones/speakers with zero spatial distance drop-off
-                    PlayerPawn(Owner).ClientPlaySound(tigEffectSound);
-                }
+    if (tigEffectSound != None)
+    {
+        PlaySound(tigEffectSound, SLOT_None, 6.0,, 4000.0);
+    }
+
+
     
 
  }
@@ -97,7 +90,7 @@ defaultproperties
       TeamSkins(1)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.BlueShield'
       TeamSkins(2)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.GreenShield'
       TeamSkins(3)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.N_SHIELD'
-      Mesh=LodMesh'Botpack.Boss'
+      Mesh=None
       TimeCurve=4.000000
       bClientAnim=True
       RemoteRole=ROLE_SimulatedProxy

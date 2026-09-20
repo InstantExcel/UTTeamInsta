@@ -9,7 +9,7 @@ class tigWeapon extends SuperShockRifle config(user);
 
 
 #exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskins0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin2 FILE=Textures\beamskin2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin3 FILE=Textures\beamskin3.pcx GROUP=Skins FLAGS=2
@@ -69,6 +69,23 @@ class tigWeapon extends SuperShockRifle config(user);
 #exec MESHMAP SETTEXTURE MESHMAP=NewGunJRM NUM=3 TEXTURE=TMglss_0
 
 
+#exec MESH IMPORT MESH=GunSepJRMTest ANIVFILE=Models\Sept_Gun_Anim_Redo_a.3d DATAFILE=Models\Sept_Gun_Anim_Redo_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=GunSepJRMTest X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=ALL    STARTFRAME=0 NUMFRAMES=101 RATE=24
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+
+#exec MESHMAP NEW MESHMAP=GunSepJRMTest MESH=GunSepJRMTest
+#exec MESHMAP SCALE MESHMAP=GunSepJRMTest X=0.1 Y=0.1 Z=0.2
+
+
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=All STARTFRAME=0 NUMFRAMES=53
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Select    STARTFRAME=0  NUMFRAMES=15 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Still     STARTFRAME=15 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
+#exec MESH SEQUENCE MESH=GunSepJRMTest SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=24
 
 
 
@@ -127,8 +144,10 @@ simulated function PostBeginPlay()
 simulated function BringUp()
 {
     Super.BringUp();
-    MultiSkins[2] = WeaponSkins[GetOwnerTeam()];
-    MultiSkins[3] = WeaponSkins[GetOwnerTeam()];
+
+    MyTeam=GetOwnerTeam();
+    MultiSkins[2] = WeaponSkins[MyTeam];
+    MultiSkins[3] = WeaponSkins[MyTeam];
     UpdateTeam();
 
 }
@@ -136,8 +155,9 @@ simulated function BringUp()
 simulated function RenderOverlays(Canvas Canvas)
 {
     UpdateTeam();
-    MultiSkins[2] = WeaponSkins[GetOwnerTeam()];
-    MultiSkins[3] = WeaponSkins[GetOwnerTeam()];
+    MyTeam=GetOwnerTeam();
+    MultiSkins[2] = WeaponSkins[MyTeam];
+    MultiSkins[3] = WeaponSkins[MyTeam];
 
     // :: Note for later, if 3rd person  change Skin [0]  for team, else change [2] 
     //MultiSkins[0]=Texture'TeamInsta.GunSixSkin1'
@@ -252,6 +272,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     if ( Victim !=None && Victim.PlayerReplicationInfo != None )
     
     {
+      
       ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);   
       ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);   
     }
@@ -363,6 +384,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                 Beam.Instigator = Killer;
                 Beam.Velocity = Vector(BaseRot) * Beam.Speed;
                 Beam.SetTeam(MyTeam);
+                Beam.SetSpeed(90+frand()*20);
             }
 
          
@@ -385,6 +407,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                     Beam.Instigator = Killer;
                     Beam.Velocity = Vector(SpreadRot) * (Beam.Speed * (0.6 + FRand() * 0.4)); // Optional speed variation
                     Beam.SetTeam(MyTeam);
+                    Beam.SetSpeed(80+frand()*40);
                 }
             }
         }
@@ -453,9 +476,13 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
              ///
              
 
-             AirHitFX =   Spawn(Class'w00tmesh',,, HitLocation  , rotator(HitNormal));
+             //AirHitFX =   Spawn(Class'w00tmesh',,, HitLocation  , rotator(HitNormal));
              AirHitFX =   Spawn(Class'tigSplatSmall',,, HitLocation   , rotator(HitNormal));
-             
+             AirHitFX.SetTeam(MyTeam);
+             AirHitFX =   Spawn(Class'tigSmallRicoHit',,, HitLocation   , rotator(HitNormal));
+             AirHitFX.SetTeam(MyTeam);
+
+
              AirHitFX =   Spawn(Class'Axes_Blender_UT_Small',,, HitLocation , rotator(HitNormal));
              //AirHitFX.SetTeam(MyTeam);
              WallFx =   Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));

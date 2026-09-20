@@ -8,10 +8,7 @@ class tigNoGoreKill extends tigTeamKill ;
 
 
  
-simulated function PostBeginPlay()
-{
-    Super(Projectile).PostBeginPlay();
-}
+
 
 defaultproperties
 {
@@ -19,7 +16,7 @@ defaultproperties
       TimeCurve=2.000000
       bClientAnim=True
       RemoteRole=ROLE_SimulatedProxy
-      LifeSpan=3.500000
+      LifeSpan=0.500000
       DrawType=DT_Mesh
       Style=STY_Modulated
       Texture=Texture'TeamInsta.Skins.tigNoGoreShadow'
@@ -33,7 +30,7 @@ defaultproperties
       MultiSkins[5] = Texture'TeamInsta.Skins.tigNoGoreShadow'
       Fatness=150
       bUnlit=True
-      bMeshEnviroMap=True
+      bMeshEnviroMap=False
       ScaleGlow=4
-      tigEffectSound=None
+      tigEffectSound=
 }

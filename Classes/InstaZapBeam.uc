@@ -6,15 +6,27 @@ class InstaZapBeam expands Projectile;
 #exec MESH IMPORT MESH=ZapBeam ANIVFILE=Models\InstaZapBeam_a.3d DATAFILE=Models\InstaZapBeam_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
 #exec MESH ORIGIN MESH=ZapBeam X=0 Y=0 Z=0 YAW=64 PITCH=0 ROLL=0
 
-
+#exec MESH SEQUENCE MESH=ZapBeam SEQ=ALL           STARTFRAME=0 NUMFRAMES=17 RATE=24
 #exec MESH SEQUENCE MESH=ZapBeam SEQ=Still         STARTFRAME=0 NUMFRAMES=1 RATE=24
-#exec MESH SEQUENCE MESH=ZapBeam SEQ=Shoot         STARTFRAME=0 NUMFRAMES=25 RATE=24
-#exec MESH SEQUENCE MESH=ZapBeam SEQ=Looping       STARTFRAME=26 NUMFRAMES=13 RATE=24
+#exec MESH SEQUENCE MESH=ZapBeam SEQ=Shoot         STARTFRAME=0 NUMFRAMES=8 RATE=24
+#exec MESH SEQUENCE MESH=ZapBeam SEQ=Looping       STARTFRAME=8 NUMFRAMES=8 RATE=24
 
 
 #exec MESHMAP NEW MESHMAP=ZapBeam MESH=ZapBeam
 #exec MESHMAP SCALE MESHMAP=ZapBeam X=0.1 Y=0.1 Z=0.2
 
+
+
+#exec MESH IMPORT MESH=RicoChett ANIVFILE=Models\RicochetNew_a.3d DATAFILE=Models\RicochetNew_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=RicoChett X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=RicoChett SEQ=ALL           STARTFRAME=0 NUMFRAMES=17 RATE=12
+#exec MESH SEQUENCE MESH=RicoChett SEQ=Still         STARTFRAME=0 NUMFRAMES=1 RATE=48
+#exec MESH SEQUENCE MESH=RicoChett SEQ=Shoot         STARTFRAME=0 NUMFRAMES=8 RATE=48
+#exec MESH SEQUENCE MESH=RicoChett SEQ=Looping       STARTFRAME=8 NUMFRAMES=8 RATE=48
+
+#exec MESHMAP NEW MESHMAP=RicoChett MESH=RicoChett
+#exec MESHMAP SCALE MESHMAP=RicoChett X=0.1 Y=0.1 Z=0.2
 
 
 var float InitialLifeSpan;
@@ -46,7 +58,12 @@ function SetTeam(byte NewTeam)
 
 }
 
-
+ function SetSpeedPCT (int MySpeedPCT )
+ 
+ {
+    Speed = Speed * MySpeedPCT / 100;
+    SoundPitch = 64 +  (16 * MySpeedPCT  / 100 );
+ }
 
 
 simulated function PostBeginPlay()
@@ -68,6 +85,7 @@ simulated function Tick(float DeltaTime)
     {
         ScaleGlow = LifeSpan / InitialLifeSpan;
     }
+
         
 }
 
@@ -82,14 +100,19 @@ simulated function AnimEnd()
 
 simulated function HitWall(vector HitNormal, actor Wall)
 {
-    MyImpactFX= Spawn(Class'Axes_Blender_UT',,, Location , rotator(HitNormal));
+   // MyImpactFX= Spawn(Class'Axes_Blender_UT',,, Location , rotator(HitNormal));
+
+
+    MyImpactFX= Spawn(Class'tigSmallRicoHit',,, Location , rotator(HitNormal));
     
+
+
     // :: Spawn FX
-    MyImpactFX= Spawn(Class'Axes_Blender_UT_Small',,, Location, rotator(HitNormal));
+    //MyImpactFX= Spawn(Class'Axes_Blender_UT_Small',,, Location, rotator(HitNormal));
     
     if (MyImpactFX != None) 
     { 
-        //MyImpactFX.SetTeam (MyTeam) ;
+        MyImpactFX.SetTeam (MyTeam) ;
         //MyImpactFX.DrawScale=20;
     }
 
@@ -100,10 +123,14 @@ simulated function HitWall(vector HitNormal, actor Wall)
 
 defaultproperties
 {
+
+    Physics=PHYS_Rotating
+    bFixedRotationDir=True
+    RotationRate=(Roll=54000) // Spins smoothly at exactly the same speed for all players
     MyTeam=4
     MultiSkinSlot=0
     DrawType=DT_Mesh
-    Mesh=ZapBeam
+    Mesh=RicoChett
     Style=STY_Translucent
     bUnlit=True
     Skin=Texture'TeamInsta.Skins.glbskn_4'
@@ -114,7 +141,7 @@ defaultproperties
     TeamSkins(4)=Texture'TeamInsta.Skins.gnskn2' 
     Speed=2400.000000
     MaxSpeed=2400.000000
-    DrawScale=3
+    DrawScale=2
     LifeSpan=2.000000
     InitialLifeSpan=1.000000
     ScaleGlow=1.000000
@@ -124,7 +151,7 @@ defaultproperties
     AmbientSound=Sound'TeamInsta.Arghg.tigblipsloop'
     SoundRadius=48
     SoundVolume=180
-
+    SoundPitch=64
 }
 
 
