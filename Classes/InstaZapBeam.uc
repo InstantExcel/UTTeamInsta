@@ -58,11 +58,13 @@ function SetTeam(byte NewTeam)
 
 }
 
- function SetSpeedPCT (int MySpeedPCT )
+ function SetSpeedPCT (float  MySpeedPCT )
  
  {
-    Speed = Speed * MySpeedPCT / 100;
-    SoundPitch = 64 +  (16 * MySpeedPCT  / 100 );
+     local float Multiplier;
+    Multiplier = MySpeedPCT  / 100.0000;
+    Velocity = Normal (Velocity) *  MaxSpeed * Multiplier;
+    SoundPitch = 64 +  (16.000 * MySpeedPCT  / 100.000 );
  }
 
 
@@ -103,8 +105,12 @@ simulated function HitWall(vector HitNormal, actor Wall)
    // MyImpactFX= Spawn(Class'Axes_Blender_UT',,, Location , rotator(HitNormal));
 
 
-    MyImpactFX= Spawn(Class'tigSmallRicoHit',,, Location , rotator(HitNormal));
-    
+
+//    MyImpactFX= Spawn(Class'tigSmallRicoHit',,, Location , rotator(HitNormal));
+
+
+
+     MyImpactFX= Spawn(Class'tigSmallRicoHit',,, Location , Rotation);
 
 
     // :: Spawn FX
@@ -124,7 +130,7 @@ simulated function HitWall(vector HitNormal, actor Wall)
 defaultproperties
 {
 
-    Physics=PHYS_Rotating
+    Physics=PHYS_Projectile
     bFixedRotationDir=True
     RotationRate=(Roll=54000) // Spins smoothly at exactly the same speed for all players
     MyTeam=4
@@ -133,12 +139,12 @@ defaultproperties
     Mesh=RicoChett
     Style=STY_Translucent
     bUnlit=True
-    Skin=Texture'TeamInsta.Skins.glbskn_4'
-    TeamSkins(0)=Texture'TeamInsta.Skins.gnskn2t_0'
-    TeamSkins(1)=Texture'TeamInsta.Skins.gnskn2t_1'
-    TeamSkins(2)=Texture'TeamInsta.Skins.gnskn2t_2'
-    TeamSkins(3)=Texture'TeamInsta.Skins.gnskn2t_3'
-    TeamSkins(4)=Texture'TeamInsta.Skins.gnskn2' 
+    Skin=Texture'TeamInsta.Skins.tringsk4'  
+    TeamSkins(0)=Texture'TeamInsta.Skins.tringsk0'
+    TeamSkins(1)=Texture'TeamInsta.Skins.tringsk1'
+    TeamSkins(2)=Texture'TeamInsta.Skins.tringsk2'
+    TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
+    TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'  
     Speed=2400.000000
     MaxSpeed=2400.000000
     DrawScale=2
@@ -152,6 +158,8 @@ defaultproperties
     SoundRadius=48
     SoundVolume=180
     SoundPitch=64
+
+
 }
 
 

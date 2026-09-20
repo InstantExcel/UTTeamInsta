@@ -27,6 +27,19 @@ simulated function PostBeginPlay()
     }
     if ( Instigator != None )
         MakeNoise(0.5);
+
+ if (tigEffectSound != None)
+            {
+                PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigBleepsLonger", class'Sound'));
+                if (tigEffectSound != None)
+                    PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
+            }
+
 }
 
 simulated function SpawnEffects()
@@ -61,9 +74,11 @@ defaultproperties
         TeamSkins(1)=Texture'TeamInsta.Skins.tringsk1'
         TeamSkins(2)=Texture'TeamInsta.Skins.tringsk2'
         TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
-        TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'  // FIX MEEE 
+        TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'  
       DrawScale=0.700000
       ScaleGlow=1.100000
       AmbientGlow=255
       bUnlit=True
+      tigEffectSound=Sound'TeamInsta.Arghg.tigEnemySplat'
+
 }

@@ -59,4 +59,5 @@ defaultproperties
     TeamSkins(2)=Texture'TeamInsta.Skins.gnskn2t_2'
     TeamSkins(3)=Texture'TeamInsta.Skins.gnskn2t_3'
     TeamSkins(4)=Texture'TeamInsta.Skins.gnskn2' 
+    tigEffectSound=Sound'TeamInsta.Arghg.BigSplosm'
 }

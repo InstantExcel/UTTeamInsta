@@ -4,7 +4,7 @@
 class tigSmallRicoHit expands tigEffect;
 
 #exec MESH IMPORT MESH=RicoZappHit ANIVFILE=Models\RicoChetHitSmall_a.3d DATAFILE=Models\RicoChetHitSmall_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
-#exec MESH ORIGIN MESH=RicoZappHit X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+#exec MESH ORIGIN MESH=RicoZappHit X=0 Y=0 Z=0 YAW=64 PITCH=0 ROLL=0
 
 #exec MESH SEQUENCE MESH=RicoZappHit SEQ=Splat    STARTFRAME=0 NUMFRAMES=17 RATE=24
 #exec MESH SEQUENCE MESH=RicoZappHit SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
@@ -23,22 +23,24 @@ simulated function PostBeginPlay()
     local float DrawScaleMult ;
 
 
-    //DrawScaleMult =1 + Frand() * 4;
-
-    //DrawScale = 25 + ( DrawScaleMult * 25) ;
     
     Super.PostBeginPlay();
     
-    // 1. Start the hit animation
+
     PlayAnim('Splat', 1.0);
     
-    // 2. Pitch the mesh 90 degrees so the Z-up top faces the HitNormal
-    /*
-    FixedRot = Rotation;
-    FixedRot.Roll += 16384; 
-    FixedRot.Pitch += 16384; 
-    SetRotation(FixedRot);
-    */
+
+    if (tigEffectSound != None)
+            {
+                PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
+            }
+            else
+            {
+                // Fallback in case defaultproperty failed to bind
+                tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigBleepsLonger", class'Sound'));
+                if (tigEffectSound != None)
+                    PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
+            }
 }
 
 simulated function AnimEnd()
@@ -54,11 +56,19 @@ defaultproperties
     MultiSkin(0)=Texture'TeamInsta.Skins.glbskn_4' 
     Skin(0)=Texture'TeamInsta.Skins.glbskn_4' 
     bUnlit=True
-    DrawScale=4
-    TeamSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
-    TeamSkins(1)=Texture'TeamInsta.Skins.glbskn_1'
-    TeamSkins(2)=Texture'TeamInsta.Skins.glbskn_2'
-    TeamSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
-    TeamSkins(4)=Texture'TeamInsta.Skins.glbskn_4' 
-
+    DrawScale=0.25
+        TeamSkins(0)=Texture'TeamInsta.Skins.tringsk0'
+        TeamSkins(1)=Texture'TeamInsta.Skins.tringsk1'
+        TeamSkins(2)=Texture'TeamInsta.Skins.tringsk2'
+        TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
+        TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'  
+   tigEffectSound=Sound'TeamInsta.Arghg.tigBassyThumpKick'
+   bNetTemporary=True
+   bGameRelevant=False
+   RemoteRole=ROLE_SimulatedProxy
+   AmbientSound=Sound'TeamInsta.Arghg.tigSmallHit'
+   SoundRadius=48
+   SoundVolume=180
+   SoundPitch=64
+   
 }

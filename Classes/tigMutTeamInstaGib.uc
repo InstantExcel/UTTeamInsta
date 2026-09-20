@@ -104,7 +104,7 @@ final function float ConvertArc( float f )
 
 function ScoreKill( Pawn Killer, Pawn Victim )
 {
-    local float Dist,HorizDist, KillerSpeed, VictimSpeed;
+    local float Dist,HorizDist,VertDist, KillerSpeed, VictimSpeed;
     local vector Delta,Delta2D, Dir, ScreenVel,KX,KY,KZ;
     local float LocTailgaterAngle;
     local float LocPointBlankAngle;
@@ -149,6 +149,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         Delta2D = VictimLocation - KillerLocation;
         Delta2D.Z = 0;
         HorizDist = VSize(Delta2D);
+        Delta2D = VictimLocation - KillerLocation;
+        Delta2D.X = 0;
+        Delta2D.Y = 0;
+        VertDist = VSize(Delta2D);
         Dir = Normal(Delta);
         Dist = VSize(Delta);
         KillerSpeed = VSize(KillerVelocity);
@@ -272,7 +276,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         //  :: Death from Belooowww oooo :: 
         else if( 
         VictimPhysics == PHYS_Walking
-        &&  HorizDist < 512
+        &&  HorizDist /VertDist  <0.3 
         //&&  KillerSpeed > 100
         && VictimLocation.Z > KillerLocation.Z +256
         &&  VictimSpeed < 50

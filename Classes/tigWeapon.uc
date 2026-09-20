@@ -93,15 +93,24 @@ class tigWeapon extends SuperShockRifle config(user);
 // :: Sound IMPORT ::
 
 // :: FAILURE ::: 
-#exec AUDIO IMPORT FILE="Sounds\BigSplosm.wav" NAME="BigSplosm"  GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\TigShootFx.wav" NAME="TigShootFx" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\BigSplosm.wav"          NAME="BigSplosm"  GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\TigShootFx.wav"         NAME="TigShootFx" GROUP="Arghg"
 
-#exec AUDIO IMPORT FILE="Sounds\TeamFFHit.wav"      NAME="TeamFFHit" GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\tigMedHit.wav"      NAME="tigMedHit" GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\tigSmallHit.wav"    NAME="tigSmallHit" GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\tigRicochet.wav"    NAME="tigRicochet" GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\tigSelectSound.wav" NAME="tigSelectSound" GROUP="Arghg"
-#exec AUDIO IMPORT FILE="Sounds\tigblipsloop.wav"   NAME="tigblipsloop" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\TeamFFHit.wav"          NAME="TeamFFHit" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigMedHit.wav"          NAME="tigMedHit" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigSmallHit.wav"        NAME="tigSmallHit" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigRicochet.wav"        NAME="tigRicochet" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigSelectSound.wav"     NAME="tigSelectSound" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigblipsloop.wav"       NAME="tigblipsloop" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigMinHit.wav"          NAME="tigMinHit" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigMinHitbloud.wav"     NAME="tigMinHitbloud" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigHardGrindHit.wav"    NAME="tigHardGrindHit" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigBleepsLonger.wav"    NAME="tigBleepsLonger" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigBassyThumpKick.wav"  NAME="tigBassyThumpKick" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigblipsloopAlt.wav"    NAME="tigblipsloopAlt" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigEnemySplat.wav"      NAME="tigEnemySplat" GROUP="Arghg"
+
+
 
 // True = perfect center screen, False = original UT99 AdjustAim
 var config bool bPerfectAim;
@@ -384,7 +393,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                 Beam.Instigator = Killer;
                 Beam.Velocity = Vector(BaseRot) * Beam.Speed;
                 Beam.SetTeam(MyTeam);
-                Beam.SetSpeed(90+frand()*20);
+                Beam.SetSpeedPCT(90+frand()*20);
             }
 
          
@@ -405,9 +414,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                 if (Beam != None)
                 {
                     Beam.Instigator = Killer;
-                    Beam.Velocity = Vector(SpreadRot) * (Beam.Speed * (0.6 + FRand() * 0.4)); // Optional speed variation
+                    //Beam.Velocity = Vector(SpreadRot) * (Beam.Speed * (0.6 + FRand() * 0.4)); // Optional speed variation
                     Beam.SetTeam(MyTeam);
-                    Beam.SetSpeed(80+frand()*40);
+                    Beam.SetSpeedPCT(80.0000 + FRand()*40.0000);
                 }
             }
         }
@@ -479,8 +488,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
              //AirHitFX =   Spawn(Class'w00tmesh',,, HitLocation  , rotator(HitNormal));
              AirHitFX =   Spawn(Class'tigSplatSmall',,, HitLocation   , rotator(HitNormal));
              AirHitFX.SetTeam(MyTeam);
-             AirHitFX =   Spawn(Class'tigSmallRicoHit',,, HitLocation   , rotator(HitNormal));
-             AirHitFX.SetTeam(MyTeam);
+             //AirHitFX =   Spawn(Class'tigSmallRicoHit',,, HitLocation   , rotator(HitNormal));
+             //AirHitFX.SetTeam(MyTeam);
 
 
              AirHitFX =   Spawn(Class'Axes_Blender_UT_Small',,, HitLocation , rotator(HitNormal));
