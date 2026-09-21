@@ -64,7 +64,7 @@ function SetTeam(byte NewTeam)
      local float Multiplier;
     Multiplier = MySpeedPCT  / 100.0000;
     Velocity = Normal (Velocity) *  MaxSpeed * Multiplier;
-    SoundPitch = 64 +  (16.000 * MySpeedPCT  / 100.000 );
+    SoundPitch = 64 +  (32.000 * (MySpeedPCT-100.00 )  / 100.000 );
  }
 
 
@@ -132,7 +132,7 @@ defaultproperties
 
     Physics=PHYS_Projectile
     bFixedRotationDir=True
-    RotationRate=(Roll=54000) // Spins smoothly at exactly the same speed for all players
+    RotationRate=(Roll=75400) 
     MyTeam=4
     MultiSkinSlot=0
     DrawType=DT_Mesh

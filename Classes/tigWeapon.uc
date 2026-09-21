@@ -281,7 +281,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     if ( Victim !=None && Victim.PlayerReplicationInfo != None )
     
     {
-      
+      AirHitFX =Spawn(class'tigHitBoomSplod', Victim,, Victim.Location, Victim.Rotation);
+      AirHitFX.SetTeam(MyTeam);
       ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);   
       ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);   
     }
@@ -370,12 +371,12 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
 
         // Perpendicular / Head-On Impact (e.g. angle between -1.0 and -0.7)
-        if (HitAngle < -0.95)
+        if (HitAngle < -0.99)
         {
             // Direct impact: Spawn Air Hit / Explosion effect, no ricochet beam
-            AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
-            AirHitFX.SetTeam(MyTeam);
-            AirHitFX.DrawScale=0.55;
+           // AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
+           // AirHitFX.SetTeam(MyTeam);
+           // AirHitFX.DrawScale=0.55;
 
 
         }
@@ -435,6 +436,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         //:: tigFXring 
         MyRingFx=Spawn(class'tigFXring',,, HitLocation+HitNormal*2,rotator(HitNormal));
         MyRingFx.SetTeam(MyTeam);
+  
+        
         //Spawn(RingClass[Killer.PlayerReplicationInfo.Team],,, HitLocation+HitNormal*8,rotator(HitNormal));
     }
 
@@ -470,6 +473,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
             AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
             AirHitFX.SetTeam(MyTeam);
+
+            
             
         //Spawn(AirHitClass[MyTeam],,, HitLocation+HitNormal*8,Other.Rotation);
 
@@ -492,7 +497,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
              //AirHitFX.SetTeam(MyTeam);
 
 
-             AirHitFX =   Spawn(Class'Axes_Blender_UT_Small',,, HitLocation , rotator(HitNormal));
+            // AirHitFX =   Spawn(Class'Axes_Blender_UT_Small',,, HitLocation , rotator(HitNormal));
              //AirHitFX.SetTeam(MyTeam);
              WallFx =   Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));
 
