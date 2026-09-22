@@ -18,7 +18,7 @@ simulated function PostBeginPlay()
     local rotator FixedRot;
     local float DrawScaleMult ;
 
-    SoundPitch=32+FRand()*32;
+    SoundPitch=48+FRand()*24;
     
     Super.PostBeginPlay();
     
@@ -61,7 +61,7 @@ defaultproperties
     bGameRelevant=False
     RemoteRole=ROLE_SimulatedProxy
     AmbientSound=Sound'TeamInsta.Arghg.tigblipsloopAlt'
-    SoundRadius=48
+    SoundRadius=96
     SoundVolume=128
     SoundPitch=64
 }
