@@ -9,7 +9,7 @@ class tigWeapon extends SuperShockRifle config(user);
 
 
 #exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskins0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin2 FILE=Textures\beamskin2.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=beamskin3 FILE=Textures\beamskin3.pcx GROUP=Skins FLAGS=2
@@ -126,7 +126,7 @@ var Sound tigRicochet;
 var Texture WeaponSkins[5];
 var tigFXring MyRingFx;
 //var class<Effects> AirHitClass[4];
-var class<Effects> HitWallClass[4];
+//var class<Effects> HitWallClass[4];
 var class<Effects> ShockBeamClass[4];
 var tigTeamKill TeamKillMesh;
 var tigNoGoreKill ShadowMesh;
@@ -140,6 +140,7 @@ simulated function PostBeginPlay()
     Super.PostBeginPlay();
 
     // :: AAAA 
+    /*
     BigSplodSound     = Sound(DynamicLoadObject("TeamInsta.Arghg.BigSplosm", class'Sound'));
     TigShootSound     = Sound(DynamicLoadObject("TeamInsta.Arghg.TigShootFx", class'Sound'));
     FriendlyFireSound = Sound(DynamicLoadObject("TeamInsta.Arghg.TeamFFHit", class'Sound'));
@@ -147,6 +148,8 @@ simulated function PostBeginPlay()
     tigSmallHit       = Sound(DynamicLoadObject("TeamInsta.Arghg.tigSmallHit", class'Sound'));
     tigRicochet       = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
     SelectSound       = Sound(DynamicLoadObject("TeamInsta.Arghg.tigSelectSound", class'Sound'));
+
+    */
 }
 
 
@@ -250,7 +253,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local Vector ReflectVector;
     local rotator BaseRot, SpreadRot;
     local int i;
-    local Actor WallFx ;
+    local tigEffect WallFx ;
 
 
     // :: Gib Phuysics :: 
@@ -307,20 +310,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                 MySplod = Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
                 MySplod.SetTeam(MyTeam);
 
-                //MySplod.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
-
-                Killer.Velocity =vect(0,0,-400);
-                 
-                Killer.SpawnGibbedCarcass();
-                Killer.SpawnGibbedCarcass();
-
-
-                Killer.TakeDamage(1000, Killer,Killer.Location, vect(0,0,0), 'RedeemerDeath');
-
-                Killer.ShakeView(0.175 - 0.00007 * Velocity.Z, -0.85 * Velocity.Z, -0.002 * Velocity.Z);
-
-
-                                    // 2. Spawn 3-4 additional explosions on a 256uu radius circle
+                           // 2. Spawn 3-4 additional explosions on a 256uu radius circle
                     for (j = 0; j < 3 + Rand(2); j++) // 3 + 0 or 1 = 3 to 4 explosions
                     {
                         // Pick a completely random direction around the circle
@@ -338,8 +328,14 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
                         MySplod.SetTeam(MyTeam);
                     }
 
-               
-                       Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
+
+              
+                Killer.SetPhysics(PHYS_Falling);
+                Killer.Velocity =vect(0,0,60000);
+                Killer.TakeDamage(4000, Killer,Killer.Location, vect(0,0,60000), 'RedeemerDeath');
+                Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
+
+
 
 
 
@@ -487,22 +483,14 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     // Spawn Wall Glow thing (Skip Pawns and Skip Skybox / FakeBackdrop surfaces)
     if( !Other.bIsPawn )
         {
-             ///
-             
-
-             //AirHitFX =   Spawn(Class'w00tmesh',,, HitLocation  , rotator(HitNormal));
+ 
              AirHitFX =   Spawn(Class'tigSplatSmall',,, HitLocation   , rotator(HitNormal));
              AirHitFX.SetTeam(MyTeam);
-             //AirHitFX =   Spawn(Class'tigSmallRicoHit',,, HitLocation   , rotator(HitNormal));
-             //AirHitFX.SetTeam(MyTeam);
+
+             WallFx =   Spawn(Class'TeamInsta.tigHitWall',,, HitLocation+HitNormal*0.125, rotator(HitNormal));
+             WallFx.SetTeam(MyTeam);
 
 
-            // AirHitFX =   Spawn(Class'Axes_Blender_UT_Small',,, HitLocation , rotator(HitNormal));
-             //AirHitFX.SetTeam(MyTeam);
-             WallFx =   Spawn(HitWallClass[MyTeam],,, HitLocation+HitNormal*2, rotator(HitNormal));
-
-            //WallFx.PlaySound(tigMedHit, SLOT_None, 1.0);
-                 
         }
 
 
@@ -518,19 +506,19 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
 function SpawnEffect(vector HitLocation, vector SmokeLocation)
 {
-    local tigShockBeam_Red Smoke;
+    local tigShockBeam Smoke;
     local Vector DVector, SpawnLoc;
     local int NumPoints;
     local rotator SmokeRotation;
-    local byte MyTeam;
+    local byte MyTeamLCL;
     local float TargetDistance, RequiredScale;
     local tigBeamLong LongBeam;
 
     if (Pawn(Owner) != None && Pawn(Owner).PlayerReplicationInfo != None)
     {
-        MyTeam = Pawn(Owner).PlayerReplicationInfo.Team;
-        if (MyTeam > 3)
-            MyTeam = 0;
+        MyTeamLCL = Pawn(Owner).PlayerReplicationInfo.Team;
+        if (MyTeamLCL > 3)
+            MyTeamLCL = 0;
     }
 
     DVector = HitLocation - SmokeLocation;
@@ -546,8 +534,8 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
     if (NumPoints >= 1)
     {
         SmokeRotation.Roll = Rand(65535);
-        Smoke = Spawn(class'tigShockBeam_Red',,, SmokeLocation, SmokeRotation);
-        Smoke.SetTeam(MyTeam) ;
+        Smoke = Spawn(class'tigShockBeam',,, SmokeLocation, SmokeRotation);
+        Smoke.SetTeam(MyTeamLCL) ;
         if (Smoke != None)
         {
             Smoke.MoveAmount = DVector / NumPoints;
@@ -602,23 +590,18 @@ defaultproperties
       WeaponSkins(2)=Texture'TeamInsta.Skins.gun_glass_n02'
       WeaponSkins(3)=Texture'TeamInsta.Skins.gun_glass_n03'
       WeaponSkins(4)=Texture'TeamInsta.Skins.gun_glass_n04'
-      /*
-      AirHitClass(0)=Class'TeamInsta.tigAirHit_Red'
-      AirHitClass(1)=Class'TeamInsta.tigAirHit_Blue'
-      AirHitClass(2)=Class'TeamInsta.tigAirHit_Green'
-      AirHitClass(3)=Class'TeamInsta.tigAirHit_Gold'
-      */
-      HitWallClass(0)=Class'TeamInsta.tigHitWall_Red'
-      HitWallClass(1)=Class'TeamInsta.tigHitWall_Blue'
-      HitWallClass(2)=Class'TeamInsta.tigHitWall_Green'
-      HitWallClass(3)=Class'TeamInsta.tigHitWall_Gold'
+     MultiSkins(0) = Texture'TeamInsta.Skins.GunSixSkin1'
+     MultiSkins(1) = Texture'TeamInsta.Skins.GunSixSkin2'
+     MultiSkins(2) = Texture'TeamInsta.Skins.gun_glass_n04'
+
+
       ShockBeamClass(0)=Class'TeamInsta.tigShockBeam_Red'
       ShockBeamClass(1)=Class'TeamInsta.tigShockBeam_Blue'
       ShockBeamClass(2)=Class'TeamInsta.tigShockBeam_Green'
       ShockBeamClass(3)=Class'TeamInsta.tigShockBeam_Gold'
       Mesh=LodMesh'TeamInsta.TIGnPlayerNew';
 
-      WeaponFireOffset=(X=0,Y=0,Z=0)
+      //WeaponFireOffset=(X=0,Y=0,Z=0)
       PlayerViewMesh=LodMesh'TeamInsta.TIGnPlayerNew'
       PlayerViewOffset=(X=2,Y=-7,Z=-10)
       PlayerViewScale=0.5
@@ -630,13 +613,14 @@ defaultproperties
       StatusIcon=Texture'TeamInsta.Skins.teamesricon'
   
 
-     MultiSkins[0] = Texture'TeamInsta.Skins.GunSixSkin1'
-     MultiSkins[1] = Texture'TeamInsta.Skins.GunSixSkin2'
-     MultiSkins[2] = Texture'TeamInsta.Skins.gun_glass_n04'
       
+
     BigSplodSound=Sound'TeamInsta.Arghg.BigSplosm'
     TigShootSound=Sound'TeamInsta.Arghg.TigShootFx'
     FireSound=Sound'TeamInsta.Arghg.TigShootFx'
     SelectSound=Sound'TeamInsta.Arghg.tigSelectSound'
     FriendlyFireSound=Sound'TeamInsta.Arghg.TeamFFHit' 
+      tigMedHit         =Sound'TeamInsta.Arghg.tigMedHit' 
+      tigSmallHit       =Sound'TeamInsta.Arghg.tigSmallHit' 
+      tigRicochet       =Sound'TeamInsta.Arghg.tigRicochet' 
 }

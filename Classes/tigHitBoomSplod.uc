@@ -15,8 +15,6 @@ class tigHitBoomSplod expands tigEffect;
 
 simulated function PostBeginPlay()
 {
-    local rotator FixedRot;
-    local float DrawScaleMult ;
 
     SoundPitch=48+FRand()*24;
     
