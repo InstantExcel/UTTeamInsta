@@ -109,6 +109,9 @@ class tigWeapon extends SuperShockRifle config(user);
 #exec AUDIO IMPORT FILE="Sounds\tigBassyThumpKick.wav"  NAME="tigBassyThumpKick" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigblipsloopAlt.wav"    NAME="tigblipsloopAlt" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigEnemySplat.wav"      NAME="tigEnemySplat" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigStubHit.wav"         NAME="tigStubHit" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigHitFadeFade.wav"     NAME="tigHitFadeFade" GROUP="Arghg"
+
 
 
 
@@ -125,9 +128,6 @@ var Sound tigRicochet;
 
 var Texture WeaponSkins[5];
 var tigFXring MyRingFx;
-//var class<Effects> AirHitClass[4];
-//var class<Effects> HitWallClass[4];
-var class<Effects> ShockBeamClass[4];
 var tigTeamKill TeamKillMesh;
 var tigNoGoreKill ShadowMesh;
 var tigNoGoreKillParticle ShadowMeshPtl;
@@ -331,8 +331,12 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
               
                 Killer.SetPhysics(PHYS_Falling);
-                Killer.Velocity =vect(0,0,60000);
-                Killer.TakeDamage(4000, Killer,Killer.Location, vect(0,0,60000), 'RedeemerDeath');
+                Killer.Velocity =vect(0,0,1500);
+
+                Killer.TakeDamage(4000, Killer,Killer.Location, vect(0,0,2000), 'RedeemerDeath');
+                Killer.SpawnGibbedCarcass();
+                Killer.SpawnGibbedCarcass();
+                Killer.SpawnGibbedCarcass();
                 Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
 
 
@@ -370,9 +374,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         if (HitAngle < -0.99)
         {
             // Direct impact: Spawn Air Hit / Explosion effect, no ricochet beam
-           // AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
-           // AirHitFX.SetTeam(MyTeam);
-           // AirHitFX.DrawScale=0.55;
+            AirHitFX=Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
+            AirHitFX.SetTeam(MyTeam);
+            AirHitFX.DrawScale=0.55;
 
 
         }
@@ -480,7 +484,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
        Victim.PlaySound(tigMedHit, SLOT_None, 1.0);
     }
 
-    // Spawn Wall Glow thing (Skip Pawns and Skip Skybox / FakeBackdrop surfaces)
+    // :: Spawn Wall Glow ::
     if( !Other.bIsPawn )
         {
  
@@ -510,16 +514,9 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
     local Vector DVector, SpawnLoc;
     local int NumPoints;
     local rotator SmokeRotation;
-    local byte MyTeamLCL;
     local float TargetDistance, RequiredScale;
     local tigBeamLong LongBeam;
 
-    if (Pawn(Owner) != None && Pawn(Owner).PlayerReplicationInfo != None)
-    {
-        MyTeamLCL = Pawn(Owner).PlayerReplicationInfo.Team;
-        if (MyTeamLCL > 3)
-            MyTeamLCL = 0;
-    }
 
     DVector = HitLocation - SmokeLocation;
     TargetDistance = VSize(DVector);
@@ -535,7 +532,7 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
     {
         SmokeRotation.Roll = Rand(65535);
         Smoke = Spawn(class'tigShockBeam',,, SmokeLocation, SmokeRotation);
-        Smoke.SetTeam(MyTeamLCL) ;
+        Smoke.SetTeam(MyTeam) ;
         if (Smoke != None)
         {
             Smoke.MoveAmount = DVector / NumPoints;
@@ -595,10 +592,6 @@ defaultproperties
      MultiSkins(2) = Texture'TeamInsta.Skins.gun_glass_n04'
 
 
-      ShockBeamClass(0)=Class'TeamInsta.tigShockBeam_Red'
-      ShockBeamClass(1)=Class'TeamInsta.tigShockBeam_Blue'
-      ShockBeamClass(2)=Class'TeamInsta.tigShockBeam_Green'
-      ShockBeamClass(3)=Class'TeamInsta.tigShockBeam_Gold'
       Mesh=LodMesh'TeamInsta.TIGnPlayerNew';
 
       //WeaponFireOffset=(X=0,Y=0,Z=0)

@@ -55,7 +55,7 @@ defaultproperties
       GlowClass=Class'TeamInsta.tigGlowSmall'
       CoronaTimeCurve=2.000000
       RemoteRole=ROLE_SimulatedProxy
-      LifeSpan=4.000000
+      LifeSpan=1.000000
       Skin=Texture'TeamInsta.Skins.blingj0'
       DrawScale=4.000000
       SpriteProjForward=30.000000

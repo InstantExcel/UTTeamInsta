@@ -28,13 +28,7 @@ simulated function PostBeginPlay()
             {
                 PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
             }
-            else
-            {
-                // Fallback in case defaultproperty failed to bind
-                tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigEnemySplat", class'Sound'));
-                if (tigEffectSound != None)
-                    PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-            }
+ 
 }
 
 
@@ -48,7 +42,7 @@ defaultproperties
     TeamSkins(2)=Texture'TeamInsta.Skins.tringsk2'
     TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
     TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'  
-    tigEffectSound=Sound'TeamInsta.Arghg.tigEnemySplat'
+    tigEffectSound=Sound'TeamInsta.Arghg.tigBassyThumpKick'
     Style=STY_Translucent
     bUnlit=True
     tigblipsloopAlt
