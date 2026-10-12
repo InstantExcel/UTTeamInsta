@@ -53,13 +53,13 @@ defaultproperties
       Rotation=(Roll=20000)
       DrawType=DT_Mesh
       Style=STY_Translucent
-      Texture=Texture'TeamInsta.Skins.beamskin0'
+      Texture=Texture'TeamInsta.Skins.beamskin4'
       Mesh=LodMesh'Botpack.SShockbm'
       TeamSkins(0)=Texture'TeamInsta.Skins.beamskin0'
       TeamSkins(1)=Texture'TeamInsta.Skins.beamskin1'
       TeamSkins(2)=Texture'TeamInsta.Skins.beamskin2'
       TeamSkins(3)=Texture'TeamInsta.Skins.beamskin3'
-      TeamSkins(4)=Texture'TeamInsta.Skins.beamskin0' //  ::FIXMEEEE :
+      TeamSkins(4)=Texture'TeamInsta.Skins.beamskin4' //  ::FIXMEEEE :
       MultiSkinSlot=0;
       DrawScale=0.440000
       bUnlit=True

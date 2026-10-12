@@ -160,13 +160,13 @@ simulated function BringUp()
     MyTeam=GetOwnerTeam();
     MultiSkins[2] = WeaponSkins[MyTeam];
     MultiSkins[3] = WeaponSkins[MyTeam];
-    UpdateTeam();
+ 
 
 }
 
 simulated function RenderOverlays(Canvas Canvas)
 {
-    UpdateTeam();
+
     MyTeam=GetOwnerTeam();
     MultiSkins[2] = WeaponSkins[MyTeam];
     MultiSkins[3] = WeaponSkins[MyTeam];
@@ -564,21 +564,8 @@ function BecomePickup()
     Mesh=PickupViewMesh ;// LodMesh'TeamInsta.jrmtigpm';
 }
 
-function UpdateTeam()
-{
-  local Pawn MyOwner;      
-  MyOwner=Pawn(Owner);
-
-  MyTeam=4; //  :: Default ( 4 is no team / Purple )  ::
-
-  if (MyOwner !=None && MyOwner.PlayerReplicationInfo != None)
-  
-  {
-    MyTeam = MyOwner.PlayerReplicationInfo.Team;
-  }
     
-        
-}
+ 
 
 defaultproperties
 {
@@ -591,7 +578,7 @@ defaultproperties
      MultiSkins(1) = Texture'TeamInsta.Skins.GunSixSkin2'
      MultiSkins(2) = Texture'TeamInsta.Skins.gun_glass_n04'
 
-
+     MyTeam=4
       Mesh=LodMesh'TeamInsta.TIGnPlayerNew';
 
       //WeaponFireOffset=(X=0,Y=0,Z=0)

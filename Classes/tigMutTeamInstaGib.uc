@@ -118,7 +118,9 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local TigSplodBlob MyBigBlob;
     local byte MyTeam;
     local rotator UpRot;
-    
+
+
+
     // Rotator for 'up'
     UpRot.Pitch = 16384; 
     UpRot.Yaw = 0;
@@ -299,7 +301,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         }  
 
 
-        Log ("JRM AA " @ "Vert:Horiz"  $ VertDist/HorizDist  @ " / " @ " VAR : " $ VertHorizRatio );
+        //Log ("JRM AA " @ "Vert:Horiz"  $ VertDist/HorizDist  @ " / " @ " VAR : " $ VertHorizRatio );
 
                 // Debug log
         Log( "ScoreKill"
@@ -308,14 +310,19 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             @Level.TimeSeconds
             @"K=["
                 $Killer.GetHumanName()
-                $", S=" $int(KillerSpeed)
-                $", P=" $KillerPhysics
-                $", FS=" $int(KillerVelocity.Z)
+                $", S=" $int( VSize(KillerVelocity))
+                $", P="     $KillerPhysics
+                $", KV="    $KillerVelocity
+                $", KL="    $KillerLocation
+                $", KR="    $KillerRotation
             $"]"
             @"V=["
                 $Victim.GetHumanName()
-                $", S=" $int(VictimSpeed)
-                $", P=" $VictimPhysics
+                $", S=" $int( VSize(VictimVelocity))
+                $", P="  $VictimPhysics
+                $", VV=" $VictimVelocity
+                $", VL=" $VictimLocation
+                $", VR=" $VictimRotation
             $"]"
             @"D=" $Dist
             @"DZ=" $ Abs(VictimLocation.Z - KillerLocation.Z )
@@ -387,7 +394,7 @@ defaultproperties
       SkeetMinHeight=64.000000
       SkeetMaxKillerSpeed=100.000000
       SkeetScreenSpeed=200.000000
-      SkeetBonus=0
+      SkeetBonus=800000
       DeathFromAboveBonus=1
       WeaselBonus=5
       CachedVictim=None
