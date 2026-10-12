@@ -16,7 +16,7 @@ var() float PointBlankDist;
 var() float PointBlankArc;
 var() int PointBlankBonus;
 var() int DeathFromAboveBonus;
-
+var() int DeathFromBelowBonus;
 var() float TailgaterDist;
 var() float TailgaterArc;
 var() int TailgaterBonus;
@@ -27,7 +27,7 @@ var() float SkeetMaxKillerSpeed;
 var() float SkeetScreenSpeed;
 var() int SkeetBonus;
 var() int WeaselBonus;
-
+var int MyBonusNumber;
 
 // - Cache for ScoreKill, unaffected by the damage/dying process --------------
 
@@ -51,7 +51,7 @@ var texture SplosmColour[4];
 
 var Sound BigSplodSound;
 var Sound TigShootSound;
-
+var() Sound InstaBonusSound;
 function PostBeginPlay()
 {
     Super.PostBeginPlay();
@@ -118,7 +118,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local TigSplodBlob MyBigBlob;
     local byte MyTeam;
     local rotator UpRot;
+    local bool bIsBonusKill;
 
+    bIsBonusKill =False;  // Start False, true if found ( can be multiple )  ::
+    MyBonusNumber=255; // 255 - Unknown or NO bonus :: 
 
 
     // Rotator for 'up'
@@ -181,21 +184,23 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         // LongShot
         if( Dist > LongShotDist )
         {
-            
-            Victim.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
+
             Killer.PlayerReplicationInfo.Score += LongShotBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 2 );
+
             debugBonusText="LongShot";
+            bIsBonusKill=True;
+            MyBonusNumber=2 ;
         }
         // PointBlank
         else if( VictimPhysics == PHYS_Falling
         &&  Dist < PointBlankDist
         &&  LocPointBlankAngle > ConvertArc(PointBlankArc)
         ){
-            Victim.PlaySound(BigSplodSound, SLOT_Misc, 4.0,, 1200.0);
             Killer.PlayerReplicationInfo.Score += PointBlankBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 1 );
+            //Killer.ReceiveLocalizedMessage( BonusMsgClass, 1 );
             debugBonusText="PointBlank";
+            bIsBonusKill=True;
+            MyBonusNumber=1 ;
         }
         // Tailgater
         else if( VictimPhysics == PHYS_Falling
@@ -204,8 +209,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  LocTailgaterAngle > ConvertArc(TailgaterArc)
         ){
             Killer.PlayerReplicationInfo.Score += TailgaterBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 0 );
-            debugBonusText="Tailfate";
+            //Killer.ReceiveLocalizedMessage( BonusMsgClass, 0 );
+            debugBonusText="TailGate";
+            bIsBonusKill=True;
+            MyBonusNumber=0;
         }
 
         // Skeet shot
@@ -217,8 +224,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  Abs(ScreenVel.Y) > SkeetScreenSpeed
         ){
             Killer.PlayerReplicationInfo.Score += SkeetBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 3 );
-            debugBonusText="skeetshoot";
+            //Killer.ReceiveLocalizedMessage( BonusMsgClass, 3 );
+            debugBonusText="Skeetshoot";
+            bIsBonusKill=True;
+            MyBonusNumber=3;
         }
 
 
@@ -229,12 +238,14 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  HorizDist < 384
         //&&  KillerSpeed > 100
         && KillerVelocity.Z < -64
-        && VictimLocation.Z < KillerLocation.Z -256 
+        && VictimLocation.Z < KillerLocation.Z -512 
         &&  VictimSpeed < 50
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
+            //Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
             debugBonusText="DeathAbove";
+            bIsBonusKill=True;
+            MyBonusNumber=4;
             Killer.Velocity.Z = -200.0;
 
 
@@ -268,26 +279,32 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  HorizDist < 150 // cLOSE BY
         &&  KillerSpeed < 4
         &&  VictimSpeed < 25
-        && Abs(VictimLocation.Z - KillerLocation.Z ) <64
+        && Abs(VictimLocation.Z - KillerLocation.Z ) <128
         && BehindDot > 0.75
         
         ){
             Killer.PlayerReplicationInfo.Score += WeaselBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 5 );
+            //Killer.ReceiveLocalizedMessage( BonusMsgClass, 5 );
             debugBonusText="WeaselMaxxing!!";
+            bIsBonusKill=True;
+            MyBonusNumber=5;
         }
 
         //  :: Death from Belooowww oooo :: 
         else if( 
         //VictimPhysics == PHYS_Walking &&
-        VertHorizRatio <=0.5
+        HorizDist < 512 // cLOSE BY
+        //VertHorizRatio <=0.5
         //&&  KillerSpeed > 100
-        && VictimLocation.Z > KillerLocation.Z +256
+        && VictimLocation.Z > KillerLocation.Z +128
         &&  VictimSpeed < 50
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
-            Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
+          //  Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
           debugBonusText="DeathBelow";
+          bIsBonusKill=True;
+          MyBonusNumber=5;
+
           MyBigBlob=Spawn(class'TigSplodBlob', Killer,, Victim.Location, Victim.Rotation);
 
 
@@ -299,6 +316,20 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             }
   
         }  
+        if (bIsBonusKill)
+        
+        {
+            if (Killer != None && Killer.IsA('PlayerPawn'))
+            {
+                Killer.ReceiveLocalizedMessage(BonusMsgClass, MyBonusNumber);
+            }
+
+            if (Victim != None && Victim.IsA('PlayerPawn'))
+            {
+                Victim.ReceiveLocalizedMessage(BonusMsgClass, MyBonusNumber);
+            }
+        }
+        
 
 
         //Log ("JRM AA " @ "Vert:Horiz"  $ VertDist/HorizDist  @ " / " @ " VAR : " $ VertHorizRatio );
@@ -350,30 +381,6 @@ Begin:
 }
 
 
-function Mutate(string MutateString, PlayerPawn Sender)
-{
-    if (MutateString ~= "TestBigSound")
-    {
-        if (Sender != None)
-        {
-            Sender.ClientMessage("Testing Mutator Sound: " $ BigSplodSound);
-
-            if (BigSplodSound != None)
-            {
-                Sender.PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-            }
-            else
-            {
-                // Fallback in case defaultproperty failed to bind
-                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.BigSplosm", class'Sound'));
-                if (BigSplodSound != None)
-                    Sender.PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-            }
-        }
-    }
-
-    Super.Mutate(MutateString, Sender);
-}
 
 defaultproperties
 {
@@ -394,8 +401,9 @@ defaultproperties
       SkeetMinHeight=64.000000
       SkeetMaxKillerSpeed=100.000000
       SkeetScreenSpeed=200.000000
-      SkeetBonus=800000
+      SkeetBonus=1
       DeathFromAboveBonus=1
+      DeathFromBelowBonus=8000
       WeaselBonus=5
       CachedVictim=None
       CachedKiller=None
@@ -414,7 +422,7 @@ defaultproperties
       DefaultWeapon=Class'TeamInsta.tigWeapon'
     BigSplodSound=Sound'TeamInsta.Arghg.BigSplosm'
     TigShootSound=Sound'TeamInsta.Arghg.TigShootFx'
-    
+    InstaBonusSound =Sound'Botpack.CTF.CaptureSound'
 
 
       

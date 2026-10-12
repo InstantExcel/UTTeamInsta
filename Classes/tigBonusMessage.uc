@@ -70,13 +70,13 @@ defaultproperties
       Colors(4)=(R=150,G=127,B=55,A=0)
       Colors(5)=(R=150,G=127,B=55,A=0)
       Colors(6)=(R=2,G=255,B=100,A=10)
-      Sounds(0)=None
-      Sounds(1)=None
-      Sounds(2)=None
-      Sounds(3)=None
-      Sounds(4)=None
-      Sounds(5)=None
-      Sounds(6)=None
+      Sounds(0)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(1)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(2)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(3)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(4)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(5)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(6)=Sound'Botpack.CTF.CaptureSound'
       FontSize=1
       bIsSpecial=True
       bIsUnique=True
