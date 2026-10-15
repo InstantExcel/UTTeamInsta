@@ -225,7 +225,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         ){
             Killer.PlayerReplicationInfo.Score += SkeetBonus;
             //Killer.ReceiveLocalizedMessage( BonusMsgClass, 3 );
-            debugBonusText="Skeetshoot";
+            debugBonusText="SkeetShoot";
             bIsBonusKill=True;
             MyBonusNumber=3;
         }
