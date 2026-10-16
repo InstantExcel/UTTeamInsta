@@ -13,6 +13,7 @@ var() float LongShotDist;
 var() int LongShotBonus;
 
 var() float PointBlankDist;
+var() float PointBlankMinSpeed;
 var() float PointBlankArc;
 var() int PointBlankBonus;
 var() int DeathFromAboveBonus;
@@ -109,6 +110,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local float LocTailgaterAngle;
     local float LocPointBlankAngle;
     local float LocSkeetAngle;
+    local float ClosingSpeed;
     local float SkeetDiff;
     local string debugBonusText;
     local vector DirToVictim, VictimFacingDir;
@@ -119,6 +121,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local byte MyTeam;
     local rotator UpRot;
     local bool bIsBonusKill;
+
+    local vector HitLoc, HitNorm, FloorTraceEnd, VictimVel2D;
+    local Actor FloorActor;
+    local float FloorDist, VictimHorizSpeed;
 
     bIsBonusKill =False;  // Start False, true if found ( can be multiple )  ::
     MyBonusNumber=255; // 255 - Unknown or NO bonus :: 
@@ -164,8 +170,26 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         Dist = VSize(Delta);
         KillerSpeed = VSize(KillerVelocity);
         VictimSpeed = VSize(VictimVelocity);
+
+        // Gap between the victim's feet and whatever is under them
+        FloorTraceEnd = VictimLocation;
+        FloorTraceEnd.Z -= 256;   // how far down to look
+        FloorActor = Trace(HitLoc, HitNorm, FloorTraceEnd, VictimLocation, False);
+
+        if( FloorActor != None )
+            FloorDist = (VictimLocation.Z - VictimHeight) - HitLoc.Z;
+        else
+            FloorDist = 9999;   // nothing within 256uu, so they're in mid-air
+
+        // Horizontal speed only (ignores falling or rising)
+        VictimVel2D = VictimVelocity;
+        VictimVel2D.Z = 0;
+        VictimHorizSpeed = VSize(VictimVel2D);
+
         LocTailgaterAngle = Normal(KillerVelocity) dot Normal(VictimVelocity); // between velocities
-        LocPointBlankAngle = -KX dot Normal(VictimVelocity); // between inverted firing dir and victim velocity
+        LocPointBlankAngle = -( Normal(KillerVelocity) dot Normal(VictimVelocity) );
+        ClosingSpeed = (KillerVelocity - VictimVelocity) dot Dir;
+        //LocPointBlankAngle = -KX dot Normal(VictimVelocity); // between inverted firing dir and victim velocity
         LocSkeetAngle = Abs(KY dot Normal(VictimVelocity)); // between  left/right on killer screen and victim velocity
         ScreenVel = VictimVelocity << KillerRotation; // Victim velocity in screen space
         SkeetDiff = (VictimLocation.Z - VictimHeight) - (KillerLocation.Z + KillerHeight); // Height difference between killer head and victim feet
@@ -191,16 +215,19 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             bIsBonusKill=True;
             MyBonusNumber=2 ;
         }
-        // PointBlank
+        // PointBlank: head-on collision course, both airborne and fast
         else if( VictimPhysics == PHYS_Falling
+        &&  KillerPhysics == PHYS_Falling
         &&  Dist < PointBlankDist
+        &&  KillerSpeed > PointBlankMinSpeed
+        &&  VictimSpeed > PointBlankMinSpeed
         &&  LocPointBlankAngle > ConvertArc(PointBlankArc)
+        &&  ClosingSpeed > 0
         ){
             Killer.PlayerReplicationInfo.Score += PointBlankBonus;
-            //Killer.ReceiveLocalizedMessage( BonusMsgClass, 1 );
             debugBonusText="PointBlank";
             bIsBonusKill=True;
-            MyBonusNumber=1 ;
+            MyBonusNumber=1;
         }
         // Tailgater
         else if( VictimPhysics == PHYS_Falling
@@ -234,12 +261,12 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         
         //  :: Death from Above oooo :: 
         else  if( KillerPhysics == PHYS_Falling
-        &&  VictimPhysics == PHYS_Walking
-        &&  HorizDist < 384
-        //&&  KillerSpeed > 100
-        && KillerVelocity.Z < -64
-        && VictimLocation.Z < KillerLocation.Z -512 
-        &&  VictimSpeed < 50
+            &&  HorizDist < 384
+            &&  abs(VictimLocation.Z - KillerLocation.Z ) <1024
+            &&  abs(VictimLocation.Z - KillerLocation.Z ) > 128
+            &&  FloorDist < 64            // victim is on or very near a surface
+            &&  VictimHorizSpeed < 50
+            &&  KillerVelocity.Z < -888  // AAAAAA falling...
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             //Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
@@ -297,13 +324,13 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         //VertHorizRatio <=0.5
         //&&  KillerSpeed > 100
         && VictimLocation.Z > KillerLocation.Z +128
-        &&  VictimSpeed < 50
+        //&&  VictimSpeed < 50
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
           //  Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
           debugBonusText="DeathBelow";
           bIsBonusKill=True;
-          MyBonusNumber=5;
+          MyBonusNumber=6;
 
           MyBigBlob=Spawn(class'TigSplodBlob', Killer,, Victim.Location, Victim.Rotation);
 
@@ -364,6 +391,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             @"VY=" $int(ScreenVel.Y)
             @"SD=" $int(SkeetDiff)
             @"Bonus="$debugBonusText
+  
             );
 
 
@@ -392,7 +420,8 @@ defaultproperties
       LongShotDist=2560.000000
       LongShotBonus=3
       PointBlankDist=384.000000
-      PointBlankArc=180.000000
+      PointBlankMinSpeed=300.000000
+      PointBlankArc=60.000000
       PointBlankBonus=2
       TailgaterDist=512.000000
       TailgaterArc=60.000000

@@ -4,6 +4,8 @@
 class tigHitWallFlash extends tigCoronaEffect;
 
 
+
+
 simulated function PostBeginPlay()
 {
     Super(Projectile).PostBeginPlay();
@@ -15,11 +17,10 @@ defaultproperties
 {
       CoronaTimeCurve=4.000000
       RemoteRole=ROLE_None
-      LifeSpan=0.500000
+      LifeSpan=0.2500000
       Skin=Texture'TeamInsta.Skins.blingj0'
       DrawScale=2.000000
       LightType=LT_Steady
-      LightHue=2
       LightEffect=LE_NonIncidence
       bCorona=True
       tigEffectSound=none

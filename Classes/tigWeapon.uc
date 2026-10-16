@@ -30,11 +30,19 @@ class tigWeapon extends SuperShockRifle config(user);
 #exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=bigbling4 FILE=Textures\bigbling4.pcx GROUP=Skins FLAGS=2
 
+#exec TEXTURE IMPORT NAME=octgun_glass_n00 FILE=Textures\octgun_glass_n00.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=octgun_glass_n01 FILE=Textures\octgun_glass_n01.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=octgun_glass_n02 FILE=Textures\octgun_glass_n03.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=octgun_glass_n03 FILE=Textures\octgun_glass_n02.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=octgun_glass_n04 FILE=Textures\octgun_glass_n05.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=GunSknOctMetal FILE=Textures\GunSknOctMetal.bmp GROUP=Skins FLAGS=2
+
 #exec TEXTURE IMPORT NAME=gun_glass_n00 FILE=Textures\gun_glass_n00.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gun_glass_n01 FILE=Textures\gun_glass_n01.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gun_glass_n02 FILE=Textures\gun_glass_n02.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gun_glass_n03 FILE=Textures\gun_glass_n03.pcx GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gun_glass_n04 FILE=Textures\gun_glass_n04.pcx GROUP=Skins FLAGS=2
+
 
 //#exec TEXTURE IMPORT NAME=instgnsknj FILE=Textures\instgunskin.bmp GROUP=Skins FLAGS=2
 #exec TEXTURE IMPORT NAME=gnskn1 FILE=Textures\gnskn1.bmp GROUP=Skins FLAGS=2
@@ -56,10 +64,47 @@ class tigWeapon extends SuperShockRifle config(user);
 #exec MESH SEQUENCE MESH=NewGunJRM SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
 #exec MESH SEQUENCE MESH=NewGunJRM SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
 #exec MESH SEQUENCE MESH=NewGunJRM SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
-#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=24
+#exec MESH SEQUENCE MESH=NewGunJRM SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=22
 
 #exec MESHMAP NEW MESHMAP=NewGunJRM MESH=NewGunJRM
 #exec MESHMAP SCALE MESHMAP=NewGunJRM X=0.1 Y=0.1 Z=0.2
+//************************* //
+// **  Named wrong, is 1st Person Mesh.... 
+#exec MESH IMPORT MESH=jrmgunOctfst  ANIVFILE=Models\New3rdMeshJRMBetter_a.3d DATAFILE=Models\New3rdMeshJRMBetter_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=jrmgunOctfst  X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=All STARTFRAME=0 NUMFRAMES=53
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=Select    STARTFRAME=0  NUMFRAMES=15 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=Still     STARTFRAME=15 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
+#exec MESH SEQUENCE MESH=jrmgunOctfst SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=22
+
+#exec MESHMAP NEW MESHMAP=jrmgunOctfst  MESH=jrmgunOctfst 
+#exec MESHMAP SCALE MESHMAP=jrmgunOctfst  X=0.1 Y=0.1 Z=0.2
+
+//************************* //
+// **  Actual 3rd person mesh...
+
+#exec MESH IMPORT MESH=jrmgunOctthd ANIVFILE=Models\NewBotMeshJRMBetter_a.3d DATAFILE=Models\NewBotMeshJRMBetter_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+
+#exec MESH ORIGIN MESH=jrmgunOctthd  X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=All STARTFRAME=0 NUMFRAMES=53
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=Select    STARTFRAME=0  NUMFRAMES=15 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=Still     STARTFRAME=15 NUMFRAMES=1
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=Down      STARTFRAME=16 NUMFRAMES=7  RATE=27
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=Still2    STARTFRAME=52 NUMFRAMES=9
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=Fire1     STARTFRAME=30 NUMFRAMES=10  RATE=22
+#exec MESH SEQUENCE MESH=jrmgunOctthd SEQ=Fire2     STARTFRAME=40 NUMFRAMES=10  RATE=22
+
+#exec MESHMAP NEW MESHMAP=jrmgunOctthd  MESH=jrmgunOctthd 
+#exec MESHMAP SCALE MESHMAP=jrmgunOctthd  X=0.1 Y=0.1 Z=0.2
+
+
+
+//***************************//
 
 #exec TEXTURE IMPORT NAME=gnsknNew FILE=Textures\gnsknNew.bmp GROUP=Skins FLAGS=2
 #exec MESHMAP SETTEXTURE MESHMAP=NewGunJRM NUM=0 TEXTURE=gnsknNew
@@ -138,7 +183,7 @@ var tigEffect AirHitFX;
 simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
-
+        MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
     // :: AAAA 
     /*
     BigSplodSound     = Sound(DynamicLoadObject("TeamInsta.Arghg.BigSplosm", class'Sound'));
@@ -158,8 +203,9 @@ simulated function BringUp()
     Super.BringUp();
 
     MyTeam=GetOwnerTeam();
+    MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
+    MultiSkins[1] = WeaponSkins[MyTeam];
     MultiSkins[2] = WeaponSkins[MyTeam];
-    MultiSkins[3] = WeaponSkins[MyTeam];
  
 
 }
@@ -168,8 +214,9 @@ simulated function RenderOverlays(Canvas Canvas)
 {
 
     MyTeam=GetOwnerTeam();
+    MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
+    MultiSkins[1] = WeaponSkins[MyTeam];
     MultiSkins[2] = WeaponSkins[MyTeam];
-    MultiSkins[3] = WeaponSkins[MyTeam];
 
     // :: Note for later, if 3rd person  change Skin [0]  for team, else change [2] 
     //MultiSkins[0]=Texture'TeamInsta.GunSixSkin1'
@@ -210,11 +257,7 @@ function TraceFire( float Accuracy )
     GetAxes(PawnOwner.ViewRotation, X, Y, Z); 
     
 
-    if (PawnOwner !=None &&  PawnOwner.PlayerReplicationInfo !=None )
-    {
-    MyTeam = PawnOwner.PlayerReplicationInfo.Team;
-    }
-    
+    MyTeam=GetOwnerTeam();
 
     StartTrace = PawnOwner.Location + PawnOwner.Eyeheight * vect(0,0,1); 
     
@@ -430,15 +473,12 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     SpawnEffect(HitLocation, Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z);
 
     // Check other is not on same team , then spawn explosion ring
-    if( Victim != None && Killer.PlayerReplicationInfo.Team != Victim.PlayerReplicationInfo.Team )
+    if( Victim != None )
     {
-
         //:: tigFXring 
         MyRingFx=Spawn(class'tigFXring',,, HitLocation+HitNormal*2,rotator(HitNormal));
         MyRingFx.SetTeam(MyTeam);
-  
-        
-        //Spawn(RingClass[Killer.PlayerReplicationInfo.Team],,, HitLocation+HitNormal*8,rotator(HitNormal));
+
     }
 
 
@@ -517,6 +557,7 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
     local float TargetDistance, RequiredScale;
     local tigBeamLong LongBeam;
 
+    MyTeam=GetOwnerTeam();
 
     DVector = HitLocation - SmokeLocation;
     TargetDistance = VSize(DVector);
@@ -569,26 +610,27 @@ function BecomePickup()
 
 defaultproperties
 {
-      WeaponSkins(0)=Texture'TeamInsta.Skins.gun_glass_n00'
-      WeaponSkins(1)=Texture'TeamInsta.Skins.gun_glass_n01'
-      WeaponSkins(2)=Texture'TeamInsta.Skins.gun_glass_n02'
-      WeaponSkins(3)=Texture'TeamInsta.Skins.gun_glass_n03'
-      WeaponSkins(4)=Texture'TeamInsta.Skins.gun_glass_n04'
-     MultiSkins(0) = Texture'TeamInsta.Skins.GunSixSkin1'
-     MultiSkins(1) = Texture'TeamInsta.Skins.GunSixSkin2'
-     MultiSkins(2) = Texture'TeamInsta.Skins.gun_glass_n04'
+      WeaponSkins(0)=Texture'TeamInsta.Skins.octgun_glass_n00'
+      WeaponSkins(1)=Texture'TeamInsta.Skins.octgun_glass_n01'
+      WeaponSkins(2)=Texture'TeamInsta.Skins.octgun_glass_n02'
+      WeaponSkins(3)=Texture'TeamInsta.Skins.octgun_glass_n03'
+      WeaponSkins(4)=Texture'TeamInsta.Skins.octgun_glass_n04'
+     MultiSkins(0) = Texture'TeamInsta.Skins.GunSknOctMetal'
+     MultiSkins(1) = Texture'TeamInsta.Skins.octgun_glass_n04'
+     MultiSkins(2) = Texture'TeamInsta.Skins.octgun_glass_n04'
+     
 
      MyTeam=4
       Mesh=LodMesh'TeamInsta.TIGnPlayerNew';
 
-      //WeaponFireOffset=(X=0,Y=0,Z=0)
-      PlayerViewMesh=LodMesh'TeamInsta.TIGnPlayerNew'
+      WeaponFireOffset=(X=0,Y=0,Z=5)
+      PlayerViewMesh=LodMesh'TeamInsta.jrmgunOctfst'
       PlayerViewOffset=(X=2,Y=-7,Z=-10)
       PlayerViewScale=0.5
       
-      PickupViewMesh=LodMesh'TeamInsta.TIGnPickUpNew'
+      PickupViewMesh=LodMesh'TeamInsta.jrmgunOctthd'
       PickupViewScale=1
-      ThirdPersonMesh=LodMesh'TeamInsta.TIGnPlayerNew'
+      ThirdPersonMesh=LodMesh'TeamInsta.jrmgunOctthd'
       ThirdPersonScale=1
       StatusIcon=Texture'TeamInsta.Skins.teamesricon'
   
