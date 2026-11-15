@@ -18,6 +18,8 @@ var() float PointBlankArc;
 var() int PointBlankBonus;
 var() int DeathFromAboveBonus;
 var() int DeathFromBelowBonus;
+var() float DeathFromBelowArc;       // full apex angle of the downward cone (degrees)
+var() float DeathFromBelowMinDepth;  // killer must be at least this far below victim
 var() float TailgaterDist;
 var() float TailgaterArc;
 var() int TailgaterBonus;
@@ -125,6 +127,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local vector HitLoc, HitNorm, FloorTraceEnd, VictimVel2D;
     local Actor FloorActor;
     local float FloorDist, VictimHorizSpeed;
+    local float BelowDepth;   // how far below the victim the killer is (positive = below)
 
     bIsBonusKill =False;  // Start False, true if found ( can be multiple )  ::
     MyBonusNumber=255; // 255 - Unknown or NO bonus :: 
@@ -167,6 +170,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 
         VertHorizRatio =HorizDist/VertDist;
         Dir = Normal(Delta);
+        BelowDepth = VictimLocation.Z - KillerLocation.Z;
         Dist = VSize(Delta);
         KillerSpeed = VSize(KillerVelocity);
         VictimSpeed = VSize(VictimVelocity);
@@ -317,14 +321,14 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             MyBonusNumber=5;
         }
 
-        //  :: Death from Belooowww oooo :: 
-        else if( 
-        //VictimPhysics == PHYS_Walking &&
-        HorizDist < 512 // cLOSE BY
-        //VertHorizRatio <=0.5
-        //&&  KillerSpeed > 100
-        && VictimLocation.Z > KillerLocation.Z +128
-        //&&  VictimSpeed < 50
+        //  :: Death from Belooowww oooo ::
+        // Downward-facing cone with its apex at the victim, rotationally
+        // symmetric around the vertical axis. The killer must be at least
+        // DeathFromBelowMinDepth below the victim, and their horizontal
+        // distance may grow in proportion to depth: HorizDist <= Depth * tan(halfAngle).
+        // Arc is the full apex angle, so half angle = Arc/2 degrees.
+        else if( BelowDepth >= DeathFromBelowMinDepth
+        &&  HorizDist <= BelowDepth * Tan((DeathFromBelowArc / 360) * pi)
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
           //  Killer.ReceiveLocalizedMessage( BonusMsgClass, 6 );
@@ -384,6 +388,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             $"]"
             @"D=" $Dist
             @"DZ=" $ Abs(VictimLocation.Z - KillerLocation.Z )
+            @"HD=" $ HorizDist
             @"BD=" $BehindDot
             @"PA=" $LocPointBlankAngle
             @"TA=" $LocTailgaterAngle
@@ -433,6 +438,8 @@ defaultproperties
       SkeetBonus=1
       DeathFromAboveBonus=1
       DeathFromBelowBonus=8000
+      DeathFromBelowArc=30.000000
+      DeathFromBelowMinDepth=256.000000
       WeaselBonus=5
       CachedVictim=None
       CachedKiller=None
