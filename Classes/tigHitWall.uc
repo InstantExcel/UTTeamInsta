@@ -4,14 +4,14 @@
 class tigHitWall extends tigCoronaEffect;
 
 var float LightCurve;
-var() class<tigEffect> FlashClass;
-var() class<tigEffect> GlowClass;
+var() class<tigCoronaEffect> FlashClass;
+var() class<tigCoronaEffect> GlowClass;
 
 
 
 simulated event PostBeginPlay()
 {
-    local tigEffect FlashEffect;
+    local tigCoronaEffect FlashEffect;
     local tigEffect GlowEffect;
 
 

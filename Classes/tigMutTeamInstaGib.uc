@@ -236,6 +236,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         // Tailgater
         else if( VictimPhysics == PHYS_Falling
         &&  KillerPhysics == PHYS_Falling
+        &&  Killer != Victim 
         &&  Dist < TailgaterDist
         &&  LocTailgaterAngle > ConvertArc(TailgaterArc)
         ){
