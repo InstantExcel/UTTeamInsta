@@ -266,19 +266,19 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         
         //  :: Death from Above oooo :: 
         else  if( KillerPhysics == PHYS_Falling
-            &&  HorizDist < 384
-            &&  abs(VictimLocation.Z - KillerLocation.Z ) <1024
             &&  abs(VictimLocation.Z - KillerLocation.Z ) > 128
-            &&  FloorDist < 64            // victim is on or very near a surface
+            //&&  FloorDist < 64            // victim is on or very near a surface
             &&  VictimHorizSpeed < 50
-            &&  KillerVelocity.Z < -888  // AAAAAA falling...
+            &&  KillerVelocity.Z < -40  // AAAAAA falling...
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             //Killer.ReceiveLocalizedMessage( BonusMsgClass, 4 );
             debugBonusText="DeathAbove";
             bIsBonusKill=True;
             MyBonusNumber=4;
-            Killer.Velocity.Z = -200.0;
+            Killer.Velocity.Z -= 600.0;
+            if(Killer.Velocity.z <-100 )
+                Killer.Velocity.z =-100;
 
 
             //
