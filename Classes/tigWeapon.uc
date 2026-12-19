@@ -278,22 +278,17 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     }
 
     // Beam visuals & ambient beam audio
+    // :: NO VIsUALS :: 
     SpawnEffect(HitLocation, StartTrace);
     SpawnAmbientBeams(StartTrace, HitLocation);
 
     // Pawn-specific FX
     if (Victim != None)
     {
-        if (Victim.PlayerReplicationInfo != None)
-        {
-            AirHitFX = Spawn(class'tigHitBoomSplod', Victim,, Victim.Location, Victim.Rotation);
-            if (AirHitFX != None)
-                AirHitFX.SetTeam(MyTeam);
-            ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);
-            ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);
-        }
+
 
         MyRingFx = Spawn(class'tigFXring',,, HitLocation + HitNormal * 2, rotator(HitNormal));
+
         if (MyRingFx != None)
             MyRingFx.SetTeam(MyTeam);
 
@@ -310,15 +305,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             }
         }
 
-        // Mid-air hit bonus FX
-        if (Victim.Physics == PHYS_Falling)
-        {
-            AirHitFX = Spawn(class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
-            if (AirHitFX != None)
-                AirHitFX.SetTeam(MyTeam);
-            Victim.SpawnGibbedCarcass();
-            Victim.PlaySound(tigMedHit, SLOT_None, 1.0);
-        }
+
     }
 
     if (Other != None && Other != self && Other != Owner)

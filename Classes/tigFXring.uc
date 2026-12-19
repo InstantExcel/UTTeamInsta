@@ -14,6 +14,7 @@ simulated function Tick( float DeltaTime )
     Super.Tick(DeltaTime);
 }
 
+
 simulated function PostBeginPlay()
 {
     if ( Level.NetMode != NM_DedicatedServer )
@@ -59,9 +60,10 @@ defaultproperties
       LifeSpan=0.800000
       AnimSequence="Explo"
       DrawType=DT_Mesh
-      Style=STY_None
+      Style=STY_Translucent
       Skin=Texture'TeamInsta.Skins.tringsk0'
-      Mesh=LodMesh'Botpack.UTsRingex'
+      Mesh=LodMesh'Botpack.UTRingex'
+
       MultiSkinSlot=0
       TeamSkins(0)=Texture'TeamInsta.Skins.tringsk0'
       TeamSkins(1)=Texture'TeamInsta.Skins.tringsk1'

@@ -9,7 +9,7 @@ var() float MaxSpeed;
 simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
-
+    DrawScale = FMin(DrawScale, 0.5); // :: Don't exceed 50% Scale... ::
     Velocity = Vector(Rotation) * (MinSpeed + FRand() * (MaxSpeed - MinSpeed));
 }
 
@@ -25,7 +25,7 @@ defaultproperties
     bUnlit=True
     bFadeDrawScale=True
     LifeSpan=0.800000
-    DrawScale=0.500000
+    DrawScale=0.2500000
     RemoteRole=ROLE_None
     tigEffectSound=None
     Texture=Texture'TeamInsta.Effect.tgsmlBlob00'

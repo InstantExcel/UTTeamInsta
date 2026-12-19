@@ -100,237 +100,265 @@ final function float ConvertArc( float f )
     return Cos((f / 360) * pi);
 }
 
+//=============================================================================
+// ScoreKill.
+//=============================================================================
 function ScoreKill( Pawn Killer, Pawn Victim )
 {
     local float Dist, HorizDist, VertDist, KillerSpeed, VictimSpeed, VertHorizRatio;
+    local float LocTailgaterAngle, LocPointBlankAngle, LocSkeetAngle;
+    local float ClosingSpeed, SkeetDiff, BehindDot;
+    local float FloorDist, VictimHorizSpeed, BelowDepth;
     local vector Delta, Delta2D, Dir, ScreenVel, KX, KY, KZ;
-    local float LocTailgaterAngle;
-    local float LocPointBlankAngle;
-    local float LocSkeetAngle;
-    local float ClosingSpeed;
-    local float SkeetDiff;
-    local string debugBonusText;
-    local vector DirToVictim, VictimFacingDir;
-    local vector VictimFeetLocation;
-    local float BehindDot;
+    local vector DirToVictim, VictimFacingDir, VictimFeetLocation;
+    local vector HitLoc, HitNorm, FloorTraceEnd, VictimVel2D;
+    local rotator UpRot;
+    local Actor FloorActor;
     local tigEffectBigHit MyBigEffect;
     local TigSplodBlob MyBigBlob;
+    local tigAirKillFX AirFX;
     local byte MyTeam;
-    local rotator UpRot;
     local bool bIsBonusKill;
-
-    local vector HitLoc, HitNorm, FloorTraceEnd, VictimVel2D;
-    local Actor FloorActor;
-    local float FloorDist, VictimHorizSpeed;
-    local float BelowDepth;
+    local string debugBonusText;
 
     bIsBonusKill = False;
     MyBonusNumber = 255;
-    if( Killer != None && Killer.PlayerReplicationInfo != None )
+    debugBonusText = "Unknown";
+
+    if ( Killer != None && Killer.PlayerReplicationInfo != None )
         MyTeam = class'tigEffect'.static.ClampTeam(Killer.PlayerReplicationInfo.Team);
     else
         MyTeam = 4;
 
     UpRot.Pitch = 16384;
-    UpRot.Yaw = 0;
-    UpRot.Roll = 0;
+    UpRot.Yaw   = 0;
+    UpRot.Roll  = 0;
 
-    debugBonusText = "Unknown";
-
-    if( Killer != None
-    &&  CachedKiller == Killer
-    &&  CachedVictim == Victim
-    &&  CachedTime == Level.TimeSeconds )
+    if ( Killer != None
+    &&   CachedKiller == Killer
+    &&   CachedVictim == Victim
+    &&   CachedTime == Level.TimeSeconds )
     {
         CachedKiller = None;
         CachedVictim = None;
-        CachedTime = -1;
+        CachedTime   = -1;
 
-        if( KillerVelocity == vect(0,0,0) )
+        if ( KillerVelocity == vect(0,0,0) )
             KillerVelocity = vector(KillerRotation);
-        if( VictimVelocity == vect(0,0,0) )
+        if ( VictimVelocity == vect(0,0,0) )
             VictimVelocity = vector(VictimRotation);
 
+        // -----------------------------------------------------------------
+        // Geometry & Velocity Setup
+        // -----------------------------------------------------------------
         GetAxes(KillerRotation, KX, KY, KZ);
-        Delta = VictimLocation - KillerLocation;
-        Delta2D = VictimLocation - KillerLocation;
+
+        Delta   = VictimLocation - KillerLocation;
+        Delta2D = Delta;
         Delta2D.Z = 0;
         HorizDist = VSize(Delta2D);
-        Delta2D = VictimLocation - KillerLocation;
-        Delta2D.X = 0;
-        Delta2D.Y = 0;
-        VertDist = VSize(Delta2D);
 
-        VertHorizRatio = HorizDist / VertDist;
-        Dir = Normal(Delta);
-        BelowDepth = VictimLocation.Z - KillerLocation.Z;
-        Dist = VSize(Delta);
+        VertDist = Abs(Delta.Z);
+        if ( VertDist > 0.0 )
+            VertHorizRatio = HorizDist / VertDist;
+        else
+            VertHorizRatio = 0.0;
+
+        Dir         = Normal(Delta);
+        BelowDepth  = VictimLocation.Z - KillerLocation.Z;
+        Dist        = VSize(Delta);
         KillerSpeed = VSize(KillerVelocity);
         VictimSpeed = VSize(VictimVelocity);
 
-        FloorTraceEnd = VictimLocation;
+        FloorTraceEnd   = VictimLocation;
         FloorTraceEnd.Z -= 256;
-        FloorActor = Trace(HitLoc, HitNorm, FloorTraceEnd, VictimLocation, False);
-
-        if( FloorActor != None )
+        FloorActor      = Trace(HitLoc, HitNorm, FloorTraceEnd, VictimLocation, False);
+        if ( FloorActor != None )
             FloorDist = (VictimLocation.Z - VictimHeight) - HitLoc.Z;
         else
             FloorDist = 9999;
 
-        VictimVel2D = VictimVelocity;
-        VictimVel2D.Z = 0;
+        VictimVel2D      = VictimVelocity;
+        VictimVel2D.Z    = 0;
         VictimHorizSpeed = VSize(VictimVel2D);
 
-        LocTailgaterAngle = Normal(KillerVelocity) dot Normal(VictimVelocity);
-        LocPointBlankAngle = -( Normal(KillerVelocity) dot Normal(VictimVelocity) );
-        ClosingSpeed = (KillerVelocity - VictimVelocity) dot Dir;
-        LocSkeetAngle = Abs(KY dot Normal(VictimVelocity));
-        ScreenVel = VictimVelocity << KillerRotation;
-        SkeetDiff = (VictimLocation.Z - VictimHeight) - (KillerLocation.Z + KillerHeight);
+        LocTailgaterAngle  = Normal(KillerVelocity) dot Normal(VictimVelocity);
+        LocPointBlankAngle = -(Normal(KillerVelocity) dot Normal(VictimVelocity));
+        ClosingSpeed       = (KillerVelocity - VictimVelocity) dot Dir;
+        LocSkeetAngle      = Abs(KY dot Normal(VictimVelocity));
+        ScreenVel          = VictimVelocity << KillerRotation;
+        SkeetDiff          = (VictimLocation.Z - VictimHeight) - (KillerLocation.Z + KillerHeight);
 
-        DirToVictim = Normal(Victim.Location - Killer.Location);
+        DirToVictim     = Normal(Victim.Location - Killer.Location);
         VictimFacingDir = Vector(Victim.Rotation);
-        BehindDot = VictimFacingDir dot DirToVictim;
+        BehindDot       = VictimFacingDir dot DirToVictim;
 
-        if( Dist > LongShotDist )
+        // -----------------------------------------------------------------
+        // Mid-Air Kill FX (runs for any airborne victim)
+        // -----------------------------------------------------------------
+        if ( VictimPhysics == PHYS_Falling )
+        {
+            AirFX = Spawn(class'tigAirKillFX',,, VictimLocation, VictimRotation);
+            if ( AirFX != None )
+                AirFX.InitAirKill(Victim, MyTeam);
+        }
+
+        // -----------------------------------------------------------------
+        // 1. LongShot (Bonus 2)
+        // -----------------------------------------------------------------
+        if ( Dist > LongShotDist )
         {
             Killer.PlayerReplicationInfo.Score += LongShotBonus;
             debugBonusText = "LongShot";
-            bIsBonusKill = True;
-            MyBonusNumber = 2;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 2;
         }
-        else if( VictimPhysics == PHYS_Falling
-        &&  KillerPhysics == PHYS_Falling
-        &&  Dist < PointBlankDist
-        &&  KillerSpeed > PointBlankMinSpeed
-        &&  VictimSpeed > PointBlankMinSpeed
-        &&  LocPointBlankAngle > ConvertArc(PointBlankArc)
-        &&  ClosingSpeed > 0
-        ){
+        // -----------------------------------------------------------------
+        // 2. PointBlank (Bonus 1)
+        // -----------------------------------------------------------------
+        else if ( VictimPhysics == PHYS_Falling
+        &&        KillerPhysics == PHYS_Falling
+        &&        Dist < PointBlankDist
+        &&        KillerSpeed > PointBlankMinSpeed
+        &&        VictimSpeed > PointBlankMinSpeed
+        &&        LocPointBlankAngle > ConvertArc(PointBlankArc)
+        &&        ClosingSpeed > 0 )
+        {
             Killer.PlayerReplicationInfo.Score += PointBlankBonus;
             debugBonusText = "PointBlank";
-            bIsBonusKill = True;
-            MyBonusNumber = 1;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 1;
         }
-        else if( VictimPhysics == PHYS_Falling
-        &&  KillerPhysics == PHYS_Falling
-        &&  Killer != Victim
-        &&  Dist < TailgaterDist
-        &&  LocTailgaterAngle > ConvertArc(TailgaterArc)
-        ){
+        // -----------------------------------------------------------------
+        // 3. TailGate (Bonus 0)
+        // -----------------------------------------------------------------
+        else if ( VictimPhysics == PHYS_Falling
+        &&        KillerPhysics == PHYS_Falling
+        &&        Killer != Victim
+        &&        Dist < TailgaterDist
+        &&        LocTailgaterAngle > ConvertArc(TailgaterArc) )
+        {
             Killer.PlayerReplicationInfo.Score += TailgaterBonus;
             debugBonusText = "TailGate";
-            bIsBonusKill = True;
-            MyBonusNumber = 0;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 0;
         }
-        else if( VictimPhysics == PHYS_Falling
-        &&  KillerPhysics == PHYS_Walking
-        &&  SkeetDiff > SkeetMinHeight
-        &&  KillerSpeed < SkeetMaxKillerSpeed
-        &&  LocSkeetAngle > ConvertArc(SkeetArc)
-        &&  Abs(ScreenVel.Y) > SkeetScreenSpeed
-        ){
+        // -----------------------------------------------------------------
+        // 4. SkeetShoot (Bonus 3)
+        // -----------------------------------------------------------------
+        else if ( VictimPhysics == PHYS_Falling
+        &&        KillerPhysics == PHYS_Walking
+        &&        SkeetDiff > SkeetMinHeight
+        &&        KillerSpeed < SkeetMaxKillerSpeed
+        &&        LocSkeetAngle > ConvertArc(SkeetArc)
+        &&        Abs(ScreenVel.Y) > SkeetScreenSpeed )
+        {
             Killer.PlayerReplicationInfo.Score += SkeetBonus;
             debugBonusText = "SkeetShoot";
-            bIsBonusKill = True;
-            MyBonusNumber = 3;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 3;
         }
-        else if( KillerPhysics == PHYS_Falling
-        &&  abs(VictimLocation.Z - KillerLocation.Z ) > 128
-        &&  VictimHorizSpeed < 50
-        &&  KillerVelocity.Z < -40
-        && HorizDist < 1024 
-        ){
+        // -----------------------------------------------------------------
+        // 5. Death From Above (Bonus 4)
+        // -----------------------------------------------------------------
+        else if ( KillerPhysics == PHYS_Falling
+        &&        Abs(VictimLocation.Z - KillerLocation.Z) > 128
+        &&        VictimHorizSpeed < 50
+        &&        KillerVelocity.Z < -40
+        &&        HorizDist < 1024 )
+        {
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             debugBonusText = "DeathAbove";
-            bIsBonusKill = True;
-            MyBonusNumber = 4;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 4;
+
             Killer.Velocity.Z -= 600.0;
-            if(Killer.Velocity.z < -100 )
-                Killer.Velocity.z = -100;
+            if ( Killer.Velocity.Z < -100 )
+                Killer.Velocity.Z = -100;
 
-            VictimFeetLocation = VictimLocation;
-            VictimFeetLocation.z -= Victim.CollisionHeight;
+            VictimFeetLocation   = VictimLocation;
+            VictimFeetLocation.Z -= Victim.CollisionHeight;
             MyBigEffect = Spawn(class'tigEffectBigHit',,, VictimFeetLocation, UpRot);
-
-            if (MyBigEffect != None)
-            {
+            if ( MyBigEffect != None )
                 MyBigEffect.SetTeam(MyTeam);
-            }
         }
-        else if( KillerPhysics == PHYS_Walking
-        &&  VictimPhysics == PHYS_Walking
-        &&  HorizDist < 150
-        &&  KillerSpeed < 4
-        &&  VictimSpeed < 25
-        &&  Abs(VictimLocation.Z - KillerLocation.Z ) < 128
-        &&  BehindDot > 0.75
-        ){
+        // -----------------------------------------------------------------
+        // 6. WeaselMaxxing (Bonus 5)
+        // -----------------------------------------------------------------
+        else if ( KillerPhysics == PHYS_Walking
+        &&        VictimPhysics == PHYS_Walking
+        &&        HorizDist < 150
+        &&        KillerSpeed < 4
+        &&        VictimSpeed < 25
+        &&        Abs(VictimLocation.Z - KillerLocation.Z) < 128
+        &&        BehindDot > 0.75 )
+        {
             Killer.PlayerReplicationInfo.Score += WeaselBonus;
             debugBonusText = "WeaselMaxxing!!";
-            bIsBonusKill = True;
-            MyBonusNumber = 5;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 5;
         }
-        else if( BelowDepth >= DeathFromBelowMinDepth
-        &&  HorizDist <= BelowDepth * Tan((DeathFromBelowArc / 360) * pi)
-        ){
+        // -----------------------------------------------------------------
+        // 7. Death From Below (Bonus 6)
+        // -----------------------------------------------------------------
+        else if ( BelowDepth >= DeathFromBelowMinDepth
+        &&        HorizDist <= BelowDepth * Tan((DeathFromBelowArc / 360) * pi) )
+        {
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             debugBonusText = "DeathBelow";
-            bIsBonusKill = True;
-            MyBonusNumber = 6;
+            bIsBonusKill   = True;
+            MyBonusNumber  = 6;
 
             MyBigBlob = Spawn(class'TigSplodBlob', Killer,, Victim.Location, Victim.Rotation);
-            if (MyBigBlob != None)
+            if ( MyBigBlob != None )
             {
                 MyBigBlob.Instigator = Killer;
                 MyBigBlob.SetTeam(MyTeam);
             }
         }
 
-        if (bIsBonusKill)
+        // -----------------------------------------------------------------
+        // Bonus Notifications
+        // -----------------------------------------------------------------
+        if ( bIsBonusKill )
         {
-            if (Killer != None && Killer.IsA('PlayerPawn'))
-            {
+            if ( Killer != None && Killer.IsA('PlayerPawn') )
                 Killer.ReceiveLocalizedMessage(BonusMsgClass, MyBonusNumber);
-            }
 
-            if (Victim != None && Victim.IsA('PlayerPawn'))
-            {
+            if ( Victim != None && Victim.IsA('PlayerPawn') )
                 Victim.ReceiveLocalizedMessage(BonusMsgClass, MyBonusNumber);
-            }
         }
 
+        // -----------------------------------------------------------------
+        // Debug Log
+        // -----------------------------------------------------------------
         Log( "ScoreKill"
-        @ "[" $ Level.Year $ "-" $ Level.Month $ "-" $ Level.Day @ Level.Hour $ ":" $ Level.Minute $ "]"
+            @ "[" $ Level.Year $ "-" $ Level.Month $ "-" $ Level.Day @ Level.Hour $ ":" $ Level.Minute $ "]"
             @ "[" $ Level.GetURLMap() $ "]"
-            @Level.TimeSeconds
-            @"K=["
-                $Killer.GetHumanName()
-                $", S=" $int( VSize(KillerVelocity))
-                $", P="     $KillerPhysics
-                $", KV="    $KillerVelocity
-                $", KL="    $KillerLocation
-                $", KR="    $KillerRotation
-            $"]"
-            @"V=["
-                $Victim.GetHumanName()
-                $", S=" $int( VSize(VictimVelocity))
-                $", P="  $VictimPhysics
-                $", VV=" $VictimVelocity
-                $", VL=" $VictimLocation
-                $", VR=" $VictimRotation
-            $"]"
-            @"D=" $Dist
-            @"DZ=" $ Abs(VictimLocation.Z - KillerLocation.Z )
-            @"HD=" $ HorizDist
-            @"BD=" $BehindDot
-            @"PA=" $LocPointBlankAngle
-            @"TA=" $LocTailgaterAngle
-            @"SA=" $LocSkeetAngle
-            @"VY=" $int(ScreenVel.Y)
-            @"SD=" $int(SkeetDiff)
-            @"Bonus="$debugBonusText
-            );
+            @ Level.TimeSeconds
+            @ "K=[" $ Killer.GetHumanName()
+                $ ", S="  $ int(VSize(KillerVelocity))
+                $ ", P="  $ KillerPhysics
+                $ ", KV=" $ KillerVelocity
+                $ ", KL=" $ KillerLocation
+                $ ", KR=" $ KillerRotation $ "]"
+            @ "V=[" $ Victim.GetHumanName()
+                $ ", S="  $ int(VSize(VictimVelocity))
+                $ ", P="  $ VictimPhysics
+                $ ", VV=" $ VictimVelocity
+                $ ", VL=" $ VictimLocation
+                $ ", VR=" $ VictimRotation $ "]"
+            @ "D="     $ Dist
+            @ "DZ="    $ Abs(VictimLocation.Z - KillerLocation.Z)
+            @ "HD="    $ HorizDist
+            @ "BD="    $ BehindDot
+            @ "PA="    $ LocPointBlankAngle
+            @ "TA="    $ LocTailgaterAngle
+            @ "SA="    $ LocSkeetAngle
+            @ "VY="    $ int(ScreenVel.Y)
+            @ "SD="    $ int(SkeetDiff)
+            @ "Bonus=" $ debugBonusText
+        );
     }
 
     Super.ScoreKill(Killer, Victim);

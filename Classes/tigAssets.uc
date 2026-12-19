@@ -54,9 +54,9 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=glbskn_3 FILE=Textures\glbskn_3.bmp GROUP=Skins 
 #exec TEXTURE IMPORT NAME=glbskn_4 FILE=Textures\glbskn_4.bmp GROUP=Skins 
 
-#exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins  FLAGS=2
-#exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins  FLAGS=2
-#exec TEXTURE IMPORT NAME=ShadowBallFx FILE=Textures\ShadowBallFx.pcx GROUP=Skins MIPS=0  BTC=0 FLAGS=2
+#exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins  
+#exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins  
+#exec TEXTURE IMPORT NAME=ShadowBallFx FILE=Textures\ShadowBallFx.pcx  GROUP=Skins MIPS=0 FLAGS=2 BTC=0
 #exec TEXTURE IMPORT NAME=BlueShield.png FILE=Textures\BlueShield.PCX GROUP=Skins 
 
 #exec TEXTURE IMPORT NAME=GunSixSkin1 FILE=Textures\GunSixSkin1.pcx GROUP=Skins 
@@ -220,3 +220,5 @@ class tigAssets extends Object abstract;
 #exec AUDIO IMPORT FILE="Sounds\tigMedHitNewDec.wav" NAME="tigMedHitNewDec" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigblipsloop_beefy.wav" NAME="tigblipsloop_beefy" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigAmbientlooop_beefy.wav" NAME="tigAmbientlooop_beefy" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigRailgunFire.wav" NAME="tigRailgunFire" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigShockBeamLoop.wav" NAME="tigShockBeamLoop" GROUP="Arghg"
