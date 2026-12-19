@@ -98,205 +98,231 @@ function TraceFire( float Accuracy )
     Other = PawnOwner.TraceShot(HitLocation, HitNormal, EndTrace, StartTrace);
     ProcessTraceHit(Other, HitLocation, HitNormal, X, Y, Z);
 }
-
-function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
+//=============================================================================
+// Helpers
+//=============================================================================
+function bool TryPainZoneSelfImmolate(Pawn Killer)
 {
-    local Vector StartTrace;
-    local Rotator AimRotation;
-    local Pawn Killer, Victim;
-    local byte OtherTeam;
-    local InstaZapBeam Beam;
-    local float HitAngle;
-    local float KillerLookZ;
     local ZoneInfo KillerZone;
-    local Vector ReflectVector;
-    local rotator BaseRot, SpreadRot;
-    local int i;
-    local tigEffect WallFx;
     local tigEffect MySplod;
-    local int j;
     local rotator RandRot;
-    local Vector SplodPos;
+    local vector SplodPos;
+    local int j;
+
+    if (Killer == None || Killer.Region.Zone == None)
+        return False;
+
+    KillerZone = Killer.Region.Zone;
+    if (!KillerZone.bPainZone || KillerZone.DamagePerSec <= 0)
+        return False;
+
+    if (Vector(Killer.ViewRotation).Z >= -0.3)
+        return False;
+
+    MySplod = Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
+    if (MySplod != None)
+        MySplod.SetTeam(MyTeam);
+
+    for (j = 0; j < 3 + Rand(2); j++)
+    {
+        RandRot.Yaw = Rand(65536);
+        RandRot.Pitch = 0;
+        RandRot.Roll = 0;
+
+        SplodPos = Killer.Location + Vector(RandRot) * 256.0;
+        SplodPos.Z = Killer.Location.Z;
+
+        MySplod = Spawn(class'TigSplodBlob', Killer,, SplodPos, Killer.Rotation);
+        if (MySplod != None)
+        {
+            MySplod.DrawScale *= 4.5;
+            MySplod.SetTeam(MyTeam);
+        }
+    }
+
+    Killer.SetPhysics(PHYS_Falling);
+    Killer.Velocity = vect(0,0,1500);
+    Killer.TakeDamage(4000, Killer, Killer.Location, vect(0,0,2000), 'RedeemerDeath');
+    Killer.SpawnGibbedCarcass();
+    Killer.SpawnGibbedCarcass();
+    Killer.SpawnGibbedCarcass();
+    Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
+    return True;
+}
+
+function SpawnRicochetBeam(Pawn Killer, vector SpawnLoc, rotator BeamRot, float SpeedPCT)
+{
+    local InstaZapBeam Beam;
+
+    Beam = Spawn(class'InstaZapBeam', Killer,, SpawnLoc, BeamRot);
+    if (Beam != None)
+    {
+        Beam.Instigator = Killer;
+        Beam.Velocity = Vector(BeamRot) * Beam.Speed;
+        Beam.SetTeam(MyTeam);
+        Beam.SetSpeedPCT(SpeedPCT);
+    }
+}
+
+function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vector X, float HitAngle)
+{
     local tigWallBlob Blob;
-    local rotator BlobRot;
-    local int k;
+    local tigEffect WallFx;
+    local rotator HitRot, BlobRot, BaseRot, SpreadRot;
+    local vector ReflectVector, SpawnLoc;
+    local int i;
+
+    HitRot = rotator(HitNormal);
+    SpawnLoc = HitLocation + HitNormal * 4.0;
+
+    // 1. Bursting masked wall blobs
+    for (i = 0; i < 2 + Rand(3); i++)
+    {
+        BlobRot = HitRot;
+        BlobRot.Pitch += Rand(7281) - 3640; // +/- 20 degrees
+        BlobRot.Yaw   += Rand(7281) - 3640;
+
+        Blob = Spawn(class'tigWallBlob',,, SpawnLoc, BlobRot);
+        if (Blob != None)
+            Blob.SetTeam(MyTeam);
+    }
+
+    // 2. Wall scorch decal (clients only)
+    if (Level.NetMode != NM_DedicatedServer)
+        Spawn(class'tigWallMark',,, HitLocation, HitRot);
+
+    // 3. Splod / splat / corona glow
+    SplodBlobFx = Spawn(class'TigSplodBlob', Killer,, HitLocation, HitRot);
+    if (SplodBlobFx != None)
+    {
+        SplodBlobFx.SetTeam(MyTeam);
+        SplodBlobFx.DrawScale = 0.99;
+    }
+
+    AirHitFX = Spawn(class'tigSplatSmall',,, HitLocation, HitRot);
+    if (AirHitFX != None)
+        AirHitFX.SetTeam(MyTeam);
+
+    WallFx = Spawn(class'TeamInsta.tigHitWall',,, HitLocation + HitNormal * 0.125, HitRot);
+    if (WallFx != None)
+        WallFx.SetTeam(MyTeam);
+
+    // 4. Glancing ricochets
+    if (HitAngle >= -0.99)
+    {
+        ReflectVector = X - 2.0 * (X Dot HitNormal) * HitNormal;
+        BaseRot = rotator(ReflectVector);
+
+        // Main center ricochet
+        SpawnRicochetBeam(Killer, SpawnLoc, BaseRot, 90.0 + FRand() * 20.0);
+
+        // 4 scattered sub-beams
+        for (i = 0; i < 4; i++)
+        {
+            SpreadRot = BaseRot;
+            SpreadRot.Pitch += (FRand() * 5460) - 2730;
+            SpreadRot.Yaw   += (FRand() * 5460) - 2730;
+            SpreadRot.Roll  += Rand(65535);
+            SpawnRicochetBeam(Killer, SpawnLoc, SpreadRot, 80.0 + FRand() * 40.0);
+        }
+    }
+}
+
+function SpawnAmbientBeams(vector StartTrace, vector HitLocation)
+{
     local vector BeamDir;
     local float BeamLen, Dist;
     local tigAmbientBeam AmbBeam;
 
+    if (Level.NetMode == NM_DedicatedServer)
+        return;
+
+    BeamDir = Normal(HitLocation - StartTrace);
+    BeamLen = VSize(HitLocation - StartTrace);
+
+    for (Dist = 0.0; Dist <= BeamLen; Dist += 1024.0)
+    {
+        AmbBeam = Spawn(class'tigAmbientBeam',,, StartTrace + BeamDir * Dist, rotator(BeamDir));
+        if (AmbBeam != None)
+            AmbBeam.SetTeam(MyTeam);
+    }
+}
+
+//=============================================================================
+// Main Hit Handler
+//=============================================================================
+function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vector X, Vector Y, Vector Z)
+{
+    local Vector StartTrace;
+    local Pawn Killer, Victim;
+    local byte OtherTeam;
+    local float HitAngle;
+
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
-
     StartTrace = Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z;
-    AimRotation = Pawn(Owner).ViewRotation;
     HitAngle = X Dot HitNormal;
 
-    if ( Victim != None && Victim.PlayerReplicationInfo != None )
-    {
-        AirHitFX = Spawn(class'tigHitBoomSplod', Victim,, Victim.Location, Victim.Rotation);
-        AirHitFX.SetTeam(MyTeam);
-        ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);
-        ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);
-    }
+    // Early exit: pain-zone self-immolation
+    if (TryPainZoneSelfImmolate(Killer))
+        return;
 
-    if (Killer != None && Killer.Region.Zone != None)
-    {
-        KillerZone = Killer.Region.Zone;
-        if (KillerZone != None && KillerZone.bPainZone && KillerZone.DamagePerSec > 0)
-        {
-            KillerLookZ = Vector(Killer.ViewRotation).Z;
-            if (KillerLookZ < -0.3)
-            {
-                MySplod = Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
-                MySplod.SetTeam(MyTeam);
-
-                for (j = 0; j < 3 + Rand(2); j++)
-                {
-                    RandRot.Yaw = Rand(65536);
-                    RandRot.Pitch = 0;
-                    RandRot.Roll = 0;
-
-                    SplodPos = Killer.Location + Vector(RandRot) * 256.0;
-                    SplodPos.Z = Killer.Location.Z;
-
-                    MySplod = Spawn(class'TigSplodBlob', Killer,, SplodPos, Killer.Rotation);
-                    MySplod.DrawScale = MySplod.DrawScale * 4.5;
-                    MySplod.SetTeam(MyTeam);
-                }
-
-                Killer.SetPhysics(PHYS_Falling);
-                Killer.Velocity = vect(0,0,1500);
-                Killer.TakeDamage(4000, Killer, Killer.Location, vect(0,0,2000), 'RedeemerDeath');
-                Killer.SpawnGibbedCarcass();
-                Killer.SpawnGibbedCarcass();
-                Killer.SpawnGibbedCarcass();
-                Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
-                return;
-            }
-        }
-    }
-
-    if( Other == None )
+    if (Other == None)
     {
         HitNormal = -X;
-        HitLocation = Owner.Location + X*10000.0;
+        HitLocation = Owner.Location + X * 10000.0;
     }
-    else if ( Other != None && !Other.bIsPawn )
+    else if (!Other.bIsPawn)
     {
-        for (k = 0; k < 2 + Rand(3); k++) // spawns 2 to 4 blobs randomly
-        {
-            BlobRot = rotator(HitNormal);
-            BlobRot.Pitch += Rand(7281) - 3640; // +/- 20 degrees
-            BlobRot.Yaw   += Rand(7281) - 3640; // +/- 20 degrees
-
-            Blob = Spawn(class'tigWallBlob',,, HitLocation + HitNormal * 4, BlobRot);
-            if (Blob != None)
-                Blob.SetTeam(MyTeam);
-        }
-        // :: Do scorch mark!! ::
-        if ( Level.NetMode != NM_DedicatedServer )
-            Spawn(class'tigWallMark',,, HitLocation, rotator(HitNormal));
-
-        SplodBlobFx = Spawn(class'TigSplodBlob', Killer,, HitLocation, rotator(HitNormal));
-        SplodBlobFx.SetTeam(MyTeam);
-        SplodBlobFx.DrawScale = 0.99;
-
-        if (HitAngle < -0.99)
-        {
-            //AirHitFX = Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
-            //AirHitFX.SetTeam(MyTeam);
-            //AirHitFX.DrawScale = 0.55;
-        }
-        else
-        {
-            ReflectVector = X - 2.0 * (X Dot HitNormal) * HitNormal;
-            BaseRot = rotator(ReflectVector);
-
-            Beam = Spawn(class'InstaZapBeam', Killer,, HitLocation + HitNormal * 4, BaseRot);
-            if (Beam != None)
-            {
-                Beam.Instigator = Killer;
-                Beam.Velocity = Vector(BaseRot) * Beam.Speed;
-                Beam.SetTeam(MyTeam);
-                Beam.SetSpeedPCT(90 + frand() * 20);
-            }
-
-            for (i = 0; i < 4; i++)
-            {
-                SpreadRot = BaseRot;
-                SpreadRot.Pitch += (FRand() * 5460) - 2730;
-                SpreadRot.Yaw   += (FRand() * 5460) - 2730;
-                SpreadRot.Roll  += Rand(65535);
-
-                Beam = Spawn(class'InstaZapBeam', Killer,, HitLocation + HitNormal * 4, SpreadRot);
-                if (Beam != None)
-                {
-                    Beam.Instigator = Killer;
-                    Beam.SetTeam(MyTeam);
-                    Beam.SetSpeedPCT(80.0000 + FRand() * 40.0000);
-                }
-            }
-        }
+        SpawnWallHitFX(Killer, HitLocation, HitNormal, X, HitAngle);
     }
 
+    // Beam visuals & ambient beam audio
     SpawnEffect(HitLocation, StartTrace);
+    SpawnAmbientBeams(StartTrace, HitLocation);
 
-    if ( Level.NetMode != NM_DedicatedServer )
+    // Pawn-specific FX
+    if (Victim != None)
     {
-        BeamDir = Normal(HitLocation - StartTrace);
-        BeamLen = VSize(HitLocation - StartTrace);
-
-        for ( Dist = 0.0; Dist <= BeamLen; Dist += 1024.0 )
+        if (Victim.PlayerReplicationInfo != None)
         {
-            AmbBeam = Spawn(class'tigAmbientBeam',,, StartTrace + BeamDir * Dist, rotator(BeamDir));
-            if ( AmbBeam != None )
-                AmbBeam.SetTeam(MyTeam);
+            AirHitFX = Spawn(class'tigHitBoomSplod', Victim,, Victim.Location, Victim.Rotation);
+            if (AirHitFX != None)
+                AirHitFX.SetTeam(MyTeam);
+            ShadowMesh = Spawn(class'tigNoGoreKill', Victim,, Victim.Location, Victim.Rotation);
+            ShadowMeshPtl = Spawn(class'tigNoGoreKillParticle', Victim,, Victim.Location, Victim.Rotation);
         }
-    }
 
-    if( Victim != None )
-    {
         MyRingFx = Spawn(class'tigFXring',,, HitLocation + HitNormal * 2, rotator(HitNormal));
-        MyRingFx.SetTeam(MyTeam);
-    }
+        if (MyRingFx != None)
+            MyRingFx.SetTeam(MyTeam);
 
-    if (Level.Game != None && Level.Game.bTeamGame)
-    {
-        if (Killer != None && Victim != None && Killer.PlayerReplicationInfo != None && Victim.PlayerReplicationInfo != None)
+        // Friendly fire silhouette
+        if (Level.Game != None && Level.Game.bTeamGame
+            && Killer != None && Killer.PlayerReplicationInfo != None && Victim.PlayerReplicationInfo != None)
         {
             OtherTeam = Victim.PlayerReplicationInfo.Team;
             if (MyTeam == OtherTeam && MyTeam <= 3)
             {
                 TeamKillMesh = Spawn(class'tigTeamKill', Victim,, Victim.Location, Victim.Rotation);
                 if (TeamKillMesh != None)
-                {
                     TeamKillMesh.SetTeam(MyTeam);
-                }
             }
+        }
+
+        // Mid-air hit bonus FX
+        if (Victim.Physics == PHYS_Falling)
+        {
+            AirHitFX = Spawn(class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
+            if (AirHitFX != None)
+                AirHitFX.SetTeam(MyTeam);
+            Victim.SpawnGibbedCarcass();
+            Victim.PlaySound(tigMedHit, SLOT_None, 1.0);
         }
     }
 
-    if( Victim != None && Victim.Physics == PHYS_Falling )
-    {
-        AirHitFX = Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
-        AirHitFX.SetTeam(MyTeam);
-        Victim.SpawnGibbedCarcass();
-        Victim.PlaySound(tigMedHit, SLOT_None, 1.0);
-    }
-
-    if( !Other.bIsPawn )
-    {
-        AirHitFX = Spawn(Class'tigSplatSmall',,, HitLocation, rotator(HitNormal));
-        AirHitFX.SetTeam(MyTeam);
-
-        WallFx = Spawn(Class'TeamInsta.tigHitWall',,, HitLocation + HitNormal * 0.125, rotator(HitNormal));
-        WallFx.SetTeam(MyTeam);
-    }
-
-    if( Other != self && Other != Owner && Other != None )
-    {
-        Other.TakeDamage(HitDamage, Pawn(Owner), HitLocation, 60000.0 * X, MyDamageType);
-    }
+    if (Other != None && Other != self && Other != Owner)
+        Other.TakeDamage(HitDamage, Killer, HitLocation, 60000.0 * X, MyDamageType);
 }
 
 function SpawnEffect(vector HitLocation, vector SmokeLocation)
