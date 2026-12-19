@@ -50,11 +50,11 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=glbskn_3 FILE=Textures\glbskn_3.bmp GROUP=Skins 
 #exec TEXTURE IMPORT NAME=glbskn_4 FILE=Textures\glbskn_4.bmp GROUP=Skins 
 
-#exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins 
-#exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins 
-#exec TEXTURE IMPORT NAME=ShadowBallFx FILE=Textures\ShadowBallFx.pcx GROUP=Skins MIPS=0  BTC=0
+#exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins  FLAGS=2
+#exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins  FLAGS=2
+#exec TEXTURE IMPORT NAME=ShadowBallFx FILE=Textures\ShadowBallFx.pcx GROUP=Skins MIPS=0  BTC=0 FLAGS=2
 #exec TEXTURE IMPORT NAME=BlueShield.png FILE=Textures\BlueShield.PCX GROUP=Skins 
-#exec TEXTURE IMPORT NAME=tringsk0.bmp FILE=Textures\tringsk0.PCX GROUP=Skins 
+
 #exec TEXTURE IMPORT NAME=GunSixSkin1 FILE=Textures\GunSixSkin1.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=GunSixSkin2 FILE=Textures\GunSixSkin2.PCX GROUP=Skins 
 #exec TEXTURE IMPORT NAME=GunSixSkin3 FILE=Textures\GunSixSkin3.PCX GROUP=Skins 
@@ -140,7 +140,7 @@ class tigAssets extends Object abstract;
 #exec MESH SEQUENCE MESH=RicoZappHit SEQ=Still STARTFRAME=0 NUMFRAMES=1 RATE=24
 #exec MESHMAP NEW MESHMAP=RicoZappHit MESH=RicoZappHit
 #exec MESHMAP SCALE MESHMAP=RicoZappHit X=0.1 Y=0.1 Z=0.2
-#exec MESHMAP SETTEXTURE MESHMAP=RicoZappHit NUM=0 TEXTURE=tringsk0.bmp
+#exec MESHMAP SETTEXTURE MESHMAP=RicoZappHit NUM=0 TEXTURE=tringsk0
 
 #exec MESH IMPORT MESH=tigSplosm ANIVFILE=Models\InstaSplosm_a.3d DATAFILE=Models\InstaSplosm_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0
 #exec MESH ORIGIN MESH=tigSplosm X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
@@ -171,7 +171,7 @@ class tigAssets extends Object abstract;
 #exec MESH SEQUENCE MESH=tigSplatSm SEQ=Splosm STARTFRAME=0 NUMFRAMES=9 RATE=24
 #exec MESHMAP NEW MESHMAP=tigSplatSm MESH=tigSplatSm
 #exec MESHMAP SCALE MESHMAP=tigSplatSm X=0.2 Y=0.2 Z=0.4
-#exec MESHMAP SETTEXTURE MESHMAP=tigSplatSm NUM=0 TEXTURE=tringsk0.bmp
+#exec MESHMAP SETTEXTURE MESHMAP=tigSplatSm NUM=0 TEXTURE=tringsk0
 
 #exec MESH IMPORT MESH=Blobber ANIVFILE=Models\TigSplodBlob_a.3d DATAFILE=Models\TigSplodBlob_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0
 #exec MESH ORIGIN MESH=Blobber X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
