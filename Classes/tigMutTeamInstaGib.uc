@@ -239,6 +239,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&  abs(VictimLocation.Z - KillerLocation.Z ) > 128
         &&  VictimHorizSpeed < 50
         &&  KillerVelocity.Z < -40
+        && HorizDist < 1024 
         ){
             Killer.PlayerReplicationInfo.Score += DeathFromAboveBonus;
             debugBonusText = "DeathAbove";

@@ -12,6 +12,9 @@ var texture TeamSkins[5];
 var sound tigEffectSound;
 var int MultiSkinSlot;
 var int BouncesLeft;
+var float MaxDistance;
+var float DistanceTraveled;
+var vector LastLoc;
 
 function SetTeam(byte NewTeam)
 {
@@ -29,42 +32,52 @@ function SetSpeedPCT (float MySpeedPCT)
     SoundPitch = 64 + (32.000 * (MySpeedPCT - 100.00) / 100.000);
 }
 
+
 simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
 
-    Velocity = (Speed + (Frand() * 400)) * Vector(Rotation);
+    Velocity = (Speed + (FRand() * 400)) * Vector(Rotation);
+    LastLoc = Location;
     PlayAnim('Shoot', 0.6);
+        SoundPitch = 24 +  byte((frand()* 48.00)) ;
 
     if (Level.NetMode != NM_DedicatedServer)
-        SetTimer(0.05, true); // adjust interval for denser/sparser snow trail
-
-
-
-
+        SetTimer(0.05, true);
 }
+
 
 simulated function Tick(float DeltaTime)
 {
-    if (LifeSpan > 0.0)
+    DistanceTraveled += VSize(Location - LastLoc);
+    LastLoc = Location;
+
+    if (MaxDistance > 0.0)
     {
-        ScaleGlow = LifeSpan / InitialLifeSpan;
+        if (DistanceTraveled >= MaxDistance)
+        {
+            Destroy();
+            return;
+        }
+
+        ScaleGlow = FClamp(1.0 - (DistanceTraveled / MaxDistance), 0.0, 1.0);
     }
-            
-    SoundPitch = 48 + ( 32 *  (vSize(Velocity)  / MaxSpeed)) ; // range 48–95 (64 is normal pitch)
 
-
+    if (MaxSpeed > 0.0)
+        SoundPitch = 48 + (32 * (VSize(Velocity) / MaxSpeed));
 }
+    
 
 
-    simulated function Timer()
-    {
-        local tigRicoTrail T;
 
-        T = Spawn(class'tigRicoTrail',,, Location);
-        if (T != None)
-            T.SetTeam(MyTeam);
-    }
+simulated function Timer()
+{
+    local tigRicoTrail T;
+
+    T = Spawn(class'tigRicoTrail',,, Location);
+    if (T != None)
+        T.SetTeam(MyTeam);
+}
 
 simulated function AnimEnd()
 {
@@ -115,8 +128,8 @@ defaultproperties
     Speed=2400.000000
     MaxSpeed=2400.000000
     DrawScale=2
-    LifeSpan=4.000000
-    InitialLifeSpan=1.000000
+    LifeSpan=2.000000
+    InitialLifeSpan=0.000000
     ScaleGlow=1.000000
     bNetTemporary=True
     bGameRelevant=False
@@ -126,4 +139,7 @@ defaultproperties
     SoundVolume=180
     SoundPitch=64
     BouncesLeft=2
+    MaxDistance=512.000000
+    LifeSpan=2.000000
+
 }
