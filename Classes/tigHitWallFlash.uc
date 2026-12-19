@@ -1,12 +1,7 @@
 //=============================================================================
-// :: Wall Hit FX
+// tigHitWallFlash.uc
 //=============================================================================
 class tigHitWallFlash extends tigCoronaEffect;
-
-simulated function PostBeginPlay()
-{
-    Super(Projectile).PostBeginPlay();
-}
 
 defaultproperties
 {
@@ -18,7 +13,7 @@ defaultproperties
       LightType=LT_Steady
       LightEffect=LE_NonIncidence
       bCorona=True
-      tigEffectSound=none
+      tigEffectSound=None
       TeamSkins(0)=Texture'TeamInsta.Skins.blingj0'
       TeamSkins(1)=Texture'TeamInsta.Skins.blingj1'
       TeamSkins(2)=Texture'TeamInsta.Skins.blingj2'

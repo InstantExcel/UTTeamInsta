@@ -1,35 +1,13 @@
 //=============================================================================
-// TigSplodBlob.
+// TigSplodBlob.uc
 //=============================================================================
 class TigSplodBlob expands tigEffect;
 
-var sound BigSplodSound;
-
-simulated function PostBeginPlay()
-{
-    Super(Projectile).PostBeginPlay();
-
-    PlayAnim('Kersplode', 1.2);
-
-    if (BigSplodSound != None)
-    {
-        PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-    }
-    else
-    {
-        BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigMedHit", class'Sound'));
-        if (BigSplodSound != None)
-            PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-    }
-}
-
-simulated function AnimEnd()
-{
-    Destroy();
-}
-
 defaultproperties
 {
+    StartAnim='Kersplode'
+    StartAnimRate=1.200000
+    bDestroyOnAnimEnd=True
     MyTeam=4
     MultiSkinSlot=0
     TeamSkins(0)=Texture'TeamInsta.Skins.gnskn2t_0'
@@ -50,5 +28,5 @@ defaultproperties
     bNetTemporary=True
     bGameRelevant=False
     RemoteRole=ROLE_SimulatedProxy
-    BigSplodSound='TeamInsta.Arghg.tigMedHit'
+    tigEffectSound=Sound'TeamInsta.Arghg.tigMedHit'
 }

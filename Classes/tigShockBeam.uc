@@ -1,5 +1,5 @@
 //=============================================================================
-// SuperShockBeam.
+// tigShockBeam.uc
 //=============================================================================
 class tigShockBeam extends tigEffect;
 
@@ -10,15 +10,6 @@ replication
 {
     unreliable if( Role==ROLE_Authority )
         MoveAmount, NumPuffs;
-}
-
-simulated function Tick( float DeltaTime )
-{
-    if ( Level.NetMode != NM_DedicatedServer )
-    {
-        ScaleGlow = (Lifespan/Default.Lifespan)*1.0;
-        AmbientGlow = ScaleGlow * 210;
-    }
 }
 
 simulated function PostBeginPlay()
@@ -43,6 +34,7 @@ simulated function Timer()
 
 defaultproperties
 {
+      bFadeScaleGlow=True
       MoveAmount=(X=0.000000,Y=0.000000,Z=0.000000)
       NumPuffs=0
       Physics=PHYS_Rotating
@@ -65,4 +57,5 @@ defaultproperties
       bFixedRotationDir=True
       RotationRate=(Roll=1000000)
       DesiredRotation=(Roll=20000)
+      tigEffectSound=None
 }

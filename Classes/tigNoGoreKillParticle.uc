@@ -1,5 +1,5 @@
 //=============================================================================
-// Scaling fx
+// tigNoGoreKillParticle.uc
 //=============================================================================
 class tigNoGoreKillParticle extends tigNoGoreKill;
 

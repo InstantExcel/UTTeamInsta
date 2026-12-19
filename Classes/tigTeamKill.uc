@@ -1,30 +1,23 @@
 //=============================================================================
-// Scaling fx
+// tigTeamKill.uc
 //=============================================================================
 class tigTeamKill extends tigEffect;
-
-var() float TimeCurve;
 
 simulated event Tick(float DeltaTime)
 {
     local float TimeAlpha;
 
-    if( Level.NetMode != NM_DedicatedServer )
+    if( Level.NetMode != NM_DedicatedServer && Mesh != None )
     {
-        if( Mesh != None )
-        {
-            TimeAlpha = FClamp(LifeSpan / default.LifeSpan, 0, 1);
-            DrawScale = default.DrawScale * (TimeAlpha ** TimeCurve);
-            Fatness = float(default.Fatness) * (TimeAlpha ** TimeCurve);
-            ScaleGlow = default.ScaleGlow * (TimeAlpha ** TimeCurve);
-        }
+        TimeAlpha = FClamp(LifeSpan / default.LifeSpan, 0, 1);
+        Fatness = float(default.Fatness) * (TimeAlpha ** TimeCurve);
     }
+
+    Super.Tick(DeltaTime);
 }
 
 simulated function PostBeginPlay()
 {
-    Super(Projectile).PostBeginPlay();
-
     if (Owner != None)
     {
         Mesh = Owner.Mesh;
@@ -38,21 +31,20 @@ simulated function PostBeginPlay()
         Lifespan = default.Lifespan;
     }
 
-    if (tigEffectSound != None)
-    {
-        PlaySound(tigEffectSound, SLOT_None, 6.0,, 4000.0);
-    }
+    Super.PostBeginPlay();
 }
 
 defaultproperties
 {
       MyTeam=0
+      bFadeScaleGlow=True
+      bFadeDrawScale=True
+      TimeCurve=4.000000
       TeamSkins(0)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.RedShield'
       TeamSkins(1)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.BlueShield'
       TeamSkins(2)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.GreenShield'
       TeamSkins(3)=FireTexture'UnrealShare.Belt_fx.ShieldBelt.N_SHIELD'
       Mesh=None
-      TimeCurve=4.000000
       bClientAnim=True
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=5.500000
@@ -63,5 +55,7 @@ defaultproperties
       bUnlit=True
       bMeshEnviroMap=True
       ScaleGlow=4
+      EffectSoundVolume=6.000000
+      EffectSoundRadius=4000.000000
       tigEffectSound=Sound'TeamInsta.Arghg.TeamFFHit'
 }

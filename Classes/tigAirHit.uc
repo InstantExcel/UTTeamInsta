@@ -1,57 +1,15 @@
 //=============================================================================
-// Bling.Uc
+// tigAirHit.uc
 //=============================================================================
 class tigAirHit extends tigEffect;
 
-var Sound BigSplodSound;
-var() float TimeCurve;
-
-simulated event Tick(float DeltaTime)
-{
-    local float TimeAlpha;
-
-    if( Level.NetMode != NM_DedicatedServer )
-    {
-        TimeAlpha = FClamp(LifeSpan / default.LifeSpan, 0, 1);
-        DrawScale = default.DrawScale * (TimeAlpha ** TimeCurve);
-        ScaleGlow = default.ScaleGlow * (TimeAlpha ** TimeCurve);
-        LightRadius = float(default.LightRadius) * (TimeAlpha ** TimeCurve);
-        LightBrightness = float(default.LightBrightness) * (TimeAlpha ** TimeCurve);
-    }
-}
-
-function SetTeam(byte NewTeam)
-{
-    if ( NewTeam >= 0 && NewTeam < 4 )
-        MyTeam = NewTeam;
-    else
-        MyTeam = 4;
-
-    Texture = TeamSkins[MyTeam];
-    Skin = TeamSkins[MyTeam];
-    MultiSkins[0] = TeamSkins[MyTeam];
-    MultiSkins[1] = TeamSkins[MyTeam];
-}
-
-simulated function PostBeginPlay()
-{
-    Super(Projectile).PostBeginPlay();
-
-    if (BigSplodSound != None)
-    {
-        PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-    }
-    else
-    {
-        BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
-        if (BigSplodSound != None)
-            PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-    }
-}
-
 defaultproperties
 {
+      NumMultiSkins=2
       TimeCurve=2.000000
+      bFadeScaleGlow=True
+      bFadeDrawScale=True
+      bFadeLight=True
       Physics=PHYS_Rotating
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=3.000000
@@ -71,4 +29,5 @@ defaultproperties
       bFixedRotationDir=True
       RotationRate=(Pitch=50000,Yaw=5000)
       DesiredRotation=(Pitch=30000,Yaw=3000)
+      tigEffectSound=Sound'TeamInsta.Arghg.tigRicochet'
 }

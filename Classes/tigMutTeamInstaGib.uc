@@ -126,6 +126,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 
     bIsBonusKill = False;
     MyBonusNumber = 255;
+    if( Killer != None && Killer.PlayerReplicationInfo != None )
+        MyTeam = class'tigEffect'.static.ClampTeam(Killer.PlayerReplicationInfo.Team);
+    else
+        MyTeam = 4;
 
     UpRot.Pitch = 16384;
     UpRot.Yaw = 0;
@@ -247,14 +251,6 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             VictimFeetLocation = VictimLocation;
             VictimFeetLocation.z -= Victim.CollisionHeight;
             MyBigEffect = Spawn(class'tigEffectBigHit',,, VictimFeetLocation, UpRot);
-
-            MyTeam = 0;
-            if( Killer != None && Killer.PlayerReplicationInfo != None )
-            {
-                MyTeam = Killer.PlayerReplicationInfo.Team;
-                if( MyTeam > 3 )
-                    MyTeam = 4;
-            }
 
             if (MyBigEffect != None)
             {

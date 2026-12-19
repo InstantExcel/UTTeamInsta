@@ -1,36 +1,13 @@
 //=============================================================================
-// SmallHit.
+// tigSmallRicoHit.uc
 //=============================================================================
 class tigSmallRicoHit expands tigEffect;
 
-simulated function PostBeginPlay()
-{
-    local rotator FixedRot;
-    local float DrawScaleMult;
-
-    Super.PostBeginPlay();
-
-    PlayAnim('Splat', 1.0);
-
-    if (tigEffectSound != None)
-    {
-        PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-    }
-    else
-    {
-        tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigBleepsLonger", class'Sound'));
-        if (tigEffectSound != None)
-            PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-    }
-}
-
-simulated function AnimEnd()
-{
-    Destroy();
-}
-
 defaultproperties
 {
+    StartAnim='Splat'
+    StartAnimRate=1.000000
+    bDestroyOnAnimEnd=True
     DrawType=DT_Mesh
     Mesh=RicoZappHit
     Style=STY_Translucent

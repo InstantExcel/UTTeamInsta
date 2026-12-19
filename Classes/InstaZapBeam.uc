@@ -14,11 +14,7 @@ var int MultiSkinSlot;
 
 function SetTeam(byte NewTeam)
 {
-    if ( NewTeam >= 0 && NewTeam < 4 )
-        MyTeam = NewTeam;
-    else
-        MyTeam = 4;
-
+    MyTeam = class'tigEffect'.static.ClampTeam(NewTeam);
     Texture = TeamSkins[MyTeam];
     Skin = TeamSkins[MyTeam];
     MultiSkins[MultiSkinSlot] = TeamSkins[MyTeam];

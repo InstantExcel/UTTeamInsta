@@ -1,30 +1,11 @@
 //=============================================================================
-// Bling.Uc
+// tigGlowSmall.uc
 //=============================================================================
 class tigGlowSmall extends tigEffect;
 
-simulated function PostBeginPlay()
-{
-    Super.PostBeginPlay();
-
-    if (tigEffectSound != None)
-    {
-        PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-    }
-}
-
-simulated event Tick(float DeltaTime)
-{
-    local float TimeAlpha;
-    if( Level.NetMode != NM_DedicatedServer )
-    {
-        TimeAlpha = FClamp(LifeSpan / default.LifeSpan, 0, 1);
-        DrawScale = float(default.DrawScale) * TimeAlpha;
-    }
-}
-
 defaultproperties
 {
+    bFadeDrawScale=True
     LifeSpan=2.500000
     Skin=Texture'TeamInsta.Skins.blingj0'
     Texture=Texture'TeamInsta.Skins.blingj0'

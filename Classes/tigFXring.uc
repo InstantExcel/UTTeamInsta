@@ -1,20 +1,17 @@
 //=============================================================================
-// ut_SuperRing.
+// tigFXring.uc
 //=============================================================================
 class tigFXring extends tigEffect;
 
 var bool bExtraEffectsSpawned;
-var class<Effects> ExtraClass;
+var class<tigEffect> ExtraClass;
 
 simulated function Tick( float DeltaTime )
 {
-    if ( Level.NetMode != NM_DedicatedServer )
-    {
-        if ( !bExtraEffectsSpawned )
-            SpawnExtraEffects();
-        ScaleGlow = (Lifespan/Default.Lifespan)*0.7;
-        AmbientGlow = ScaleGlow * 255;
-    }
+    if ( Level.NetMode != NM_DedicatedServer && !bExtraEffectsSpawned )
+        SpawnExtraEffects();
+
+    Super.Tick(DeltaTime);
 }
 
 simulated function PostBeginPlay()
@@ -27,38 +24,37 @@ simulated function PostBeginPlay()
     if ( Instigator != None )
         MakeNoise(0.5);
 
-    if (tigEffectSound != None)
-    {
-        PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-    }
-    else
-    {
-        tigEffectSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigBleepsLonger", class'Sound'));
-        if (tigEffectSound != None)
-            PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-    }
+    Super.PostBeginPlay();
 }
 
 simulated function SpawnEffects()
 {
-     Spawn(class'shockexplo');
+    Spawn(class'shockexplo');
 }
 
 simulated function SpawnExtraEffects()
 {
-    local Actor a;
+    local tigEffect a;
 
     bExtraEffectsSpawned = true;
-    a = Spawn(ExtraClass);
-    a.RemoteRole = ROLE_None;
+    if (ExtraClass != None)
+    {
+        a = Spawn(ExtraClass);
+        if (a != None)
+        {
+            a.RemoteRole = ROLE_None;
+            a.SetTeam(MyTeam);
+        }
+    }
 
     Spawn(class'EnergyImpact');
 }
 
 defaultproperties
 {
+      bFadeScaleGlow=True
       bExtraEffectsSpawned=True
-      ExtraClass=Class'TeamInsta.tigHitWall_Red'
+      ExtraClass=Class'TeamInsta.tigHitWall'
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=0.800000
       AnimSequence="Explo"
@@ -73,7 +69,7 @@ defaultproperties
       TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
       TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'
       DrawScale=0.700000
-      ScaleGlow=1.100000
+      ScaleGlow=0.700000
       AmbientGlow=255
       bUnlit=True
       tigEffectSound=Sound'TeamInsta.Arghg.tigEnemySplat'

@@ -3,18 +3,6 @@
 //=============================================================================
 class tigBeamLong expands tigShockBeam;
 
-function SetTeam(byte NewTeam)
-{
-    if ( NewTeam >= 0 && NewTeam < 4 )
-        MyTeam = NewTeam;
-    else
-        MyTeam = 4;
-
-    Texture = TeamSkins[MyTeam];
-    Skin = TeamSkins[MyTeam];
-    MultiSkins[0] = TeamSkins[MyTeam];
-}
-
 defaultproperties
 {
     MoveAmount=(X=0.000000,Y=0.000000,Z=0.000000)

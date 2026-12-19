@@ -10,14 +10,7 @@ var() float CoronaTimeCurve;
 var() float CoronaMinScale;
 var() float CoronaMaxScale;
 var() float CoronaFadeSpeed;
-var() byte MyColour[5];
 var int CoronaFrame;
-
-function SetTeam(byte NewTeam)
-{
-    Super.SetTeam(NewTeam);
-    LightHue = MyColour[MyTeam];
-}
 
 simulated event PostBeginPlay()
 {
@@ -70,9 +63,4 @@ defaultproperties
       TeamSkins(3)=Texture'TeamInsta.Skins.bigbling3'
       TeamSkins(4)=Texture'TeamInsta.Skins.bigbling4'
       tigEffectSound=None
-      MyColour(0)=0
-      MyColour(1)=155
-      MyColour(2)=99
-      MyColour(3)=35
-      MyColour(4)=210
 }

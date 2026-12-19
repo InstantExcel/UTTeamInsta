@@ -1,24 +1,18 @@
 //=============================================================================
-// tigHitBoomSplod.
+// tigHitBoomSplod.uc
 //=============================================================================
 class tigHitBoomSplod expands tigEffect;
 
 simulated function PostBeginPlay()
 {
     SoundPitch = 48 + FRand() * 24;
-
     Super.PostBeginPlay();
-
-    PlayAnim('Splat', 1.0);
-
-    if (tigEffectSound != None)
-    {
-        PlaySound(tigEffectSound, SLOT_None, 4.0,, 2000.0);
-    }
 }
 
 defaultproperties
 {
+    StartAnim='Splat'
+    StartAnimRate=1.000000
     DrawType=DT_Mesh
     Mesh=BoomSplodHi
     MultiSkinSlot=0
