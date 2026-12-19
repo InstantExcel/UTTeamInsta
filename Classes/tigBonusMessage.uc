@@ -7,7 +7,6 @@ var(Messages) localized string Strings[7];
 var(Messages) color Colors[7];
 var(Messages) Sound Sounds[7];
 
-
 static function float GetOffset(int Switch, float YL, float ClipY )
 {
     return (Default.YPos/768.0) * ClipY + YL;

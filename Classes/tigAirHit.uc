@@ -1,10 +1,9 @@
 //=============================================================================
-//Bling.Uc
+// Bling.Uc
 //=============================================================================
 class tigAirHit extends tigEffect;
 
 var Sound BigSplodSound;
-
 var() float TimeCurve;
 
 simulated event Tick(float DeltaTime)
@@ -21,48 +20,34 @@ simulated event Tick(float DeltaTime)
     }
 }
 
-
 function SetTeam(byte NewTeam)
 {
-
-    
-
-    if ( NewTeam >=0  &&  NewTeam  <4  )        
-    {
-    MyTeam = NewTeam;
-    }
+    if ( NewTeam >= 0 && NewTeam < 4 )
+        MyTeam = NewTeam;
     else
-    {
-    MyTeam=4;
-    }
+        MyTeam = 4;
 
-    Texture= TeamSkins[MyTeam];
-    Skin= TeamSkins[MyTeam];
-    MultiSkins[0]= TeamSkins[MyTeam];
-    MultiSkins[1]= TeamSkins[MyTeam];
-
+    Texture = TeamSkins[MyTeam];
+    Skin = TeamSkins[MyTeam];
+    MultiSkins[0] = TeamSkins[MyTeam];
+    MultiSkins[1] = TeamSkins[MyTeam];
 }
-
 
 simulated function PostBeginPlay()
 {
     Super(Projectile).PostBeginPlay();
-    
+
     if (BigSplodSound != None)
-            {
-                PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-            }
-            else
-            {
-                // Fallback in case defaultproperty failed to bind
-                BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
-                if (BigSplodSound != None)
-                    PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
-            }
-    
-
- }
-
+    {
+        PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+    }
+    else
+    {
+        BigSplodSound = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
+        if (BigSplodSound != None)
+            PlaySound(BigSplodSound, SLOT_None, 4.0,, 2000.0);
+    }
+}
 
 defaultproperties
 {
@@ -76,12 +61,11 @@ defaultproperties
       bUnlit=True
       MultiSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
       MultiSkins(1)=Texture'TeamInsta.Skins.glbskn_0'
-    TeamSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
-    TeamSkins(1)=Texture'TeamInsta.Skins.glbskn_1'
-    TeamSkins(2)=Texture'TeamInsta.Skins.glbskn_2'
-    TeamSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
-    TeamSkins(4)=Texture'TeamInsta.Skins.glbskn_4'
-
+      TeamSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
+      TeamSkins(1)=Texture'TeamInsta.Skins.glbskn_1'
+      TeamSkins(2)=Texture'TeamInsta.Skins.glbskn_2'
+      TeamSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
+      TeamSkins(4)=Texture'TeamInsta.Skins.glbskn_4'
       LightBrightness=255
       LightRadius=96
       bFixedRotationDir=True

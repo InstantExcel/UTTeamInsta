@@ -1,5 +1,5 @@
 //=============================================================================
-//Bling.Uc
+// Bling.Uc
 //=============================================================================
 class tigHitWall_Red extends tigCoronaEffect;
 
@@ -23,7 +23,6 @@ simulated event Tick(float DeltaTime)
     if( Level.NetMode != NM_DedicatedServer )
     {
         TimeAlpha = FClamp(LifeSpan / default.LifeSpan, 0, 1);
-        //LightRadius = float(default.LightRadius) * (TimeAlpha ** LightCurve); // FUGLY!
         LightBrightness = float(default.LightBrightness) * (TimeAlpha ** LightCurve);
     }
 }

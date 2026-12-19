@@ -1,31 +1,25 @@
 //=============================================================================
-//Bling.Uc
+// Bling.Uc
 //=============================================================================
 class tigHitWallFlash_Red extends tigCoronaEffect;
-
 
 var sound tigRicochet;
 
 simulated function PostBeginPlay()
 {
     Super(Projectile).PostBeginPlay();
-    
-    
+
     if (tigRicochet != None)
-            {
-                PlaySound(tigRicochet, SLOT_None, 4.0,, 2000.0);
-            }
-            else
-            {
-                // Fallback in case defaultproperty failed to bind
-            tigRicochet       = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
-
-                if (tigRicochet != None)
-                    PlaySound(tigRicochet, SLOT_None, 4.0,, 2000.0);
-            }
-    
-
- }
+    {
+        PlaySound(tigRicochet, SLOT_None, 4.0,, 2000.0);
+    }
+    else
+    {
+        tigRicochet = Sound(DynamicLoadObject("TeamInsta.Arghg.tigRicochet", class'Sound'));
+        if (tigRicochet != None)
+            PlaySound(tigRicochet, SLOT_None, 4.0,, 2000.0);
+    }
+}
 
 defaultproperties
 {

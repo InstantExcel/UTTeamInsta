@@ -1,18 +1,10 @@
 //=============================================================================
-//Scaling fx
+// Scaling fx
 //=============================================================================
-class tigNoGoreKill extends tigTeamKill ;
-
- #exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins FLAGS=2
- #exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins FLAGS=2
-
-
- 
-
+class tigNoGoreKill extends tigTeamKill;
 
 defaultproperties
 {
-
       TimeCurve=2.000000
       bClientAnim=True
       RemoteRole=ROLE_SimulatedProxy

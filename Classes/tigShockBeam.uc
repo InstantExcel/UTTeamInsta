@@ -8,20 +8,18 @@ var int NumPuffs;
 
 replication
 {
-    // Things the server should send to the client.
     unreliable if( Role==ROLE_Authority )
         MoveAmount, NumPuffs;
 }
 
 simulated function Tick( float DeltaTime )
 {
-    if ( Level.NetMode  != NM_DedicatedServer )
+    if ( Level.NetMode != NM_DedicatedServer )
     {
         ScaleGlow = (Lifespan/Default.Lifespan)*1.0;
         AmbientGlow = ScaleGlow * 210;
     }
 }
-
 
 simulated function PostBeginPlay()
 {
@@ -59,8 +57,8 @@ defaultproperties
       TeamSkins(1)=Texture'TeamInsta.Skins.beamskin1'
       TeamSkins(2)=Texture'TeamInsta.Skins.beamskin2'
       TeamSkins(3)=Texture'TeamInsta.Skins.beamskin3'
-      TeamSkins(4)=Texture'TeamInsta.Skins.beamskin4' //  ::FIXMEEEE :
-      MultiSkinSlot=0;
+      TeamSkins(4)=Texture'TeamInsta.Skins.beamskin4'
+      MultiSkinSlot=0
       DrawScale=0.440000
       bUnlit=True
       bParticles=True

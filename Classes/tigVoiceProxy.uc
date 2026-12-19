@@ -7,7 +7,6 @@ var ChallengeVoicePack Voice;
 var() float RemoteSoundRadius;
 var bool bTaunt;
 
-
 event Destroyed()
 {
     if( Voice != None )
@@ -23,30 +22,24 @@ function VoicePack KidnapVoice( ChallengeVoicePack V )
 
 function UpdateProxy()
 {
-    // if real voice self-destructed, do the same
     if( Voice == None || Voice.bDeleteMe )
     {
         Destroy();
         return;
     }
 
-    // Mimic real timer
     SetTimer( Voice.TimerRate, Voice.bTimerLoop );
-
-    // Then kill it
     Voice.SetTimer(0,false);
 }
 
 function VerifyProxy()
 {
-    // Voice must exist
     if( Voice == None || Voice.bDeleteMe )
     {
         Warn( "VOICEPACK MISSING !!!" );
         return;
     }
 
-    // Voice must not have modified timer
     if( Voice.TimerCounter != 0 || Voice.TimerRate != 0 || Voice.bTimerLoop )
     {
         Warn( "VOICEPACK TIMER CORRUPTED !!!" );
@@ -80,16 +73,6 @@ function Timer()
     local string S;
     local Pawn PawnSender;
 
-    /*for( i=0; i<8; ++i )
-    {
-        if( Voice.Phrase[i] != None )
-            S = S @Voice.Phrase[i].name;
-        else
-            S = S @i;
-    }
-
-    Log( "Timer" @GON(Owner) @Voice.bDelayedResponse @Voice.DelayedSender @S @bTaunt, name );*/
-
     if ( Voice.bDelayedResponse )
     {
         Voice.bDelayedResponse = false;
@@ -108,8 +91,6 @@ function Timer()
         if ( Owner.IsA('PlayerPawn') && !PlayerPawn(Owner).bNoVoices
             && (Level.TimeSeconds - PlayerPawn(Owner).LastPlaySound > 2)  )
         {
-
-            // SW: own voices play locally
             if( PlayerPawn(Owner).PlayerReplicationInfo == Voice.DelayedSender || !bTaunt )
             {
                 if ( (PlayerPawn(Owner).ViewTarget != None) && !PlayerPawn(Owner).ViewTarget.IsA('Carcass') )
@@ -130,7 +111,6 @@ function Timer()
 
                 if( PawnSender != None )
                 {
-                    //Log( "PawnSender" @GON(PawnSender) @Vsize(PawnSender.Location-Owner.Location) );
                     PawnSender.PlaySound(Voice.Phrase[Voice.PhraseNum], SLOT_Interface, 1.0,, RemoteSoundRadius);
                     PawnSender.PlaySound(Voice.Phrase[Voice.PhraseNum], SLOT_Misc, 1.0,, RemoteSoundRadius);
                 }

@@ -1,5 +1,5 @@
 //=============================================================================
-//Bling.Uc
+// Bling.Uc
 //=============================================================================
 class tigHitWall extends tigCoronaEffect;
 
@@ -7,13 +7,10 @@ var float LightCurve;
 var() class<tigCoronaEffect> FlashClass;
 var() class<tigCoronaEffect> GlowClass;
 
-
-
 simulated event PostBeginPlay()
 {
     local tigCoronaEffect FlashEffect;
     local tigEffect GlowEffect;
-
 
     Super.PostBeginPlay();
 
@@ -22,16 +19,16 @@ simulated event PostBeginPlay()
         FlashEffect = Spawn(FlashClass);
         if (FlashEffect != None)
         {
-            FlashEffect.SetTeam(MyTeam); 
+            FlashEffect.SetTeam(MyTeam);
         }
     }
 
-        if( GlowClass != None && Level.NetMode != NM_DedicatedServer )
+    if( GlowClass != None && Level.NetMode != NM_DedicatedServer )
     {
         GlowEffect = Spawn(GlowClass);
         if (GlowEffect != None)
         {
-            GlowEffect.SetTeam(MyTeam); 
+            GlowEffect.SetTeam(MyTeam);
         }
     }
 }
@@ -43,7 +40,6 @@ simulated event Tick(float DeltaTime)
     if( Level.NetMode != NM_DedicatedServer )
     {
         TimeAlpha = FClamp(LifeSpan / default.LifeSpan, 0, 1);
-        
         LightBrightness = float(default.LightBrightness) * (TimeAlpha ** LightCurve);
     }
 }
