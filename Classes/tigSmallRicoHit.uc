@@ -20,12 +20,15 @@ defaultproperties
     TeamSkins(2)=Texture'TeamInsta.Skins.tringsk2'
     TeamSkins(3)=Texture'TeamInsta.Skins.tringsk3'
     TeamSkins(4)=Texture'TeamInsta.Skins.tringsk4'
-    tigEffectSound=Sound'TeamInsta.Arghg.tigBassyThumpKick'
+    tigEffectSound=Sound'TeamInsta.Arghg.tigSmallHit'
+    //tigEffectSound=Sound'TeamInsta.Arghg.tigBassyThumpKick'
     bNetTemporary=True
     bGameRelevant=False
     RemoteRole=ROLE_SimulatedProxy
-    AmbientSound=Sound'TeamInsta.Arghg.tigSmallHit'
+    //AmbientSound=Sound'TeamInsta.Arghg.tigSmallHit'
     SoundRadius=48
     SoundVolume=180
     SoundPitch=64
+    LifeSpan=0.800000
+    AmbientSound=None
 }

@@ -4,60 +4,76 @@
 class tigAssets extends Object abstract;
 
 // --- Textures: Weapon, Beams, Rings, Bling ---
-#exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskin2 FILE=Textures\beamskin2.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskin3 FILE=Textures\beamskin3.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beamskin4 FILE=Textures\beamskin4.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beambolt_00 FILE=Textures\beambolt00.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beambolt_01 FILE=Textures\beambolt01.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beambolt_02 FILE=Textures\beambolt02.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beambolt_03 FILE=Textures\beambolt03.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=beambolt_04 FILE=Textures\beam_iv.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tringsk0 FILE=Textures\tringsk0.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tringsk1 FILE=Textures\tringsk1.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tringsk2 FILE=Textures\tringsk2.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tringsk3 FILE=Textures\tringsk3.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tringsk4 FILE=Textures\tringsk4.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=blingj0 FILE=Textures\blingj0.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=blingj1 FILE=Textures\blingj1.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=blingj2 FILE=Textures\blingj2.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=blingj3 FILE=Textures\blingj3.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=blingj4 FILE=Textures\blingj4.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=bigbling0 FILE=Textures\bigbling0.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=bigbling1 FILE=Textures\bigbling1.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=bigbling2 FILE=Textures\bigbling2.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=bigbling4 FILE=Textures\bigbling4.pcx GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=teamesricon FILE=Textures\teamesricon.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beamskin0 FILE=Textures\beamskin0.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beamskin1 FILE=Textures\beamskin1.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beamskin2 FILE=Textures\beamskin2.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beamskin3 FILE=Textures\beamskin3.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beamskin4 FILE=Textures\beamskin4.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beambolt_00 FILE=Textures\beambolt00.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beambolt_01 FILE=Textures\beambolt01.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beambolt_02 FILE=Textures\beambolt02.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beambolt_03 FILE=Textures\beambolt03.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=beambolt_04 FILE=Textures\beam_iv.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tringsk0 FILE=Textures\tringsk0.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tringsk1 FILE=Textures\tringsk1.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tringsk2 FILE=Textures\tringsk2.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tringsk3 FILE=Textures\tringsk3.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tringsk4 FILE=Textures\tringsk4.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=blingj0 FILE=Textures\blingj0.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=blingj1 FILE=Textures\blingj1.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=blingj2 FILE=Textures\blingj2.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=blingj3 FILE=Textures\blingj3.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=blingj4 FILE=Textures\blingj4.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bigbling0 FILE=Textures\bigbling0.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bigbling1 FILE=Textures\bigbling1.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bigbling2 FILE=Textures\bigbling2.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bigbling4 FILE=Textures\bigbling4.pcx GROUP=Skins 
 
-#exec TEXTURE IMPORT NAME=octgun_glass_n00 FILE=Textures\octgun_glass_n00.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=octgun_glass_n01 FILE=Textures\octgun_glass_n01.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=octgun_glass_n02 FILE=Textures\octgun_glass_n02.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=octgun_glass_n03 FILE=Textures\octgun_glass_n03.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=octgun_glass_n04 FILE=Textures\octgun_glass_n05.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=GunSknOctMetal FILE=Textures\GunSknOctMetal.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=octgun_glass_n00 FILE=Textures\octgun_glass_n00.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=octgun_glass_n01 FILE=Textures\octgun_glass_n01.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=octgun_glass_n02 FILE=Textures\octgun_glass_n02.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=octgun_glass_n03 FILE=Textures\octgun_glass_n03.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=octgun_glass_n04 FILE=Textures\octgun_glass_n05.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=GunSknOctMetal FILE=Textures\GunSknOctMetal.bmp GROUP=Skins 
 
-#exec TEXTURE IMPORT NAME=gnskn2 FILE=Textures\gnskn2.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=gnskn2t_0 FILE=Textures\gnskn2t_0.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=gnskn2t_1 FILE=Textures\gnskn2t_1.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=gnskn2t_2 FILE=Textures\gnskn2t_2.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=gnskn2t_3 FILE=Textures\gnskn2t_3.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=gnskn2 FILE=Textures\gnskn2.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=gnskn2t_0 FILE=Textures\gnskn2t_0.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=gnskn2t_1 FILE=Textures\gnskn2t_1.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=gnskn2t_2 FILE=Textures\gnskn2t_2.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=gnskn2t_3 FILE=Textures\gnskn2t_3.bmp GROUP=Skins 
 
-#exec TEXTURE IMPORT NAME=glbskn_0 FILE=Textures\glbskn_0.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=glbskn_1 FILE=Textures\glbskn_1.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=glbskn_2 FILE=Textures\glbskn_2.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=glbskn_3 FILE=Textures\glbskn_3.bmp GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=glbskn_4 FILE=Textures\glbskn_4.bmp GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=glbskn_0 FILE=Textures\glbskn_0.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=glbskn_1 FILE=Textures\glbskn_1.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=glbskn_2 FILE=Textures\glbskn_2.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=glbskn_3 FILE=Textures\glbskn_3.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=glbskn_4 FILE=Textures\glbskn_4.bmp GROUP=Skins 
 
-#exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=ShadowBallFx FILE=Textures\ShadowBallFx.pcx GROUP=Skins MIPS=0 FLAGS=2 BTC=0
-#exec TEXTURE IMPORT NAME=BlueShield.png FILE=Textures\BlueShield.PCX GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=tringsk0.bmp FILE=Textures\tringsk0.PCX GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=GunSixSkin1 FILE=Textures\GunSixSkin1.pcx GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=GunSixSkin2 FILE=Textures\GunSixSkin2.PCX GROUP=Skins FLAGS=2
-#exec TEXTURE IMPORT NAME=GunSixSkin3 FILE=Textures\GunSixSkin3.PCX GROUP=Skins FLAGS=2
+#exec TEXTURE IMPORT NAME=tigNoGoreShadow FILE=Textures\tigNoGoreShadow.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tigNoGoreShadowParticle FILE=Textures\tigNoGoreShadowParticle.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=ShadowBallFx FILE=Textures\ShadowBallFx.pcx GROUP=Skins MIPS=0  BTC=0
+#exec TEXTURE IMPORT NAME=BlueShield.png FILE=Textures\BlueShield.PCX GROUP=Skins 
+#exec TEXTURE IMPORT NAME=tringsk0.bmp FILE=Textures\tringsk0.PCX GROUP=Skins 
+#exec TEXTURE IMPORT NAME=GunSixSkin1 FILE=Textures\GunSixSkin1.pcx GROUP=Skins 
+#exec TEXTURE IMPORT NAME=GunSixSkin2 FILE=Textures\GunSixSkin2.PCX GROUP=Skins 
+#exec TEXTURE IMPORT NAME=GunSixSkin3 FILE=Textures\GunSixSkin3.PCX GROUP=Skins 
+// :: FX ( Actually Masked ::// 
+
+
+#exec TEXTURE IMPORT NAME=tgTrail00 FILE=Textures\tgTrail00.BMP GROUP=Effect
+#exec TEXTURE IMPORT NAME=tgTrail01 FILE=Textures\tgTrail01.BMP GROUP=Effect
+#exec TEXTURE IMPORT NAME=tgTrail02 FILE=Textures\tgTrail02.BMP GROUP=Effect
+#exec TEXTURE IMPORT NAME=tgTrail03 FILE=Textures\tgTrail03.BMP GROUP=Effect
+#exec TEXTURE IMPORT NAME=tgTrail04 FILE=Textures\tgTrail04.BMP GROUP=Effect
+
+#exec TEXTURE IMPORT NAME=tgsmlBlob00 FILE=Textures\tgsmlBlob00.BMP GROUP=Effect FLAGS=2
+#exec TEXTURE IMPORT NAME=tgsmlBlob01 FILE=Textures\tgsmlBlob01.BMP GROUP=Effect FLAGS=2
+#exec TEXTURE IMPORT NAME=tgsmlBlob02 FILE=Textures\tgsmlBlob02.BMP GROUP=Effect FLAGS=2
+#exec TEXTURE IMPORT NAME=tgsmlBlob03 FILE=Textures\tgsmlBlob03.BMP GROUP=Effect FLAGS=2
+#exec TEXTURE IMPORT NAME=tgsmlBlob04 FILE=Textures\tgsmlBlob04.BMP GROUP=Effect FLAGS=2
+
+
 
 // --- Meshes: Weapon ---
 #exec MESH IMPORT MESH=jrmgunOctfst ANIVFILE=Models\New3rdMeshJRMBetter_a.3d DATAFILE=Models\New3rdMeshJRMBetter_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0
@@ -107,7 +123,7 @@ class tigAssets extends Object abstract;
 #exec MESH SEQUENCE MESH=TigBeamLong SEQ=Still STARTFRAME=0 NUMFRAMES=1 RATE=24
 #exec MESHMAP NEW MESHMAP=TigBeamLong MESH=Cube
 #exec MESHMAP SCALE MESHMAP=TigBeamLong X=0.1 Y=0.1 Z=0.2
-#exec MESHMAP SETTEXTURE MESHMAP=TigBeamLong NUM=0 TEXTURE=beambolt_00 FLAGS=2
+#exec MESHMAP SETTEXTURE MESHMAP=TigBeamLong NUM=0 TEXTURE=beambolt_00 
 
 #exec MESH IMPORT MESH=RicoChett ANIVFILE=Models\RicochetNew_a.3d DATAFILE=Models\RicochetNew_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0
 #exec MESH ORIGIN MESH=RicoChett X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0

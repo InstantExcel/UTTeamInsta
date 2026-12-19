@@ -110,6 +110,10 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local int j;
     local rotator RandRot;
     local Vector SplodPos;
+    local tigWallBlob Blob;
+    local rotator BlobRot;
+    local int k;
+
 
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
@@ -170,6 +174,18 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     }
     else if ( Other != None && !Other.bIsPawn )
     {
+        for (k = 0; k < 2 + Rand(3); k++) // spawns 2 to 4 blobs randomly
+        {
+            BlobRot = rotator(HitNormal);
+            BlobRot.Pitch += Rand(7281) - 3640; // +/- 20 degrees
+            BlobRot.Yaw   += Rand(7281) - 3640; // +/- 20 degrees
+
+            Blob = Spawn(class'tigWallBlob',,, HitLocation + HitNormal * 4, BlobRot);
+            if (Blob != None)
+                Blob.SetTeam(MyTeam);
+        }
+
+
         SplodBlobFx = Spawn(class'TigSplodBlob', Killer,, HitLocation, rotator(HitNormal));
         SplodBlobFx.SetTeam(MyTeam);
         SplodBlobFx.DrawScale = 0.99;

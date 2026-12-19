@@ -34,6 +34,9 @@ simulated function PostBeginPlay()
 
     Velocity = (Speed + (Frand() * 400)) * Vector(Rotation);
     PlayAnim('Shoot', 0.6);
+
+
+
 }
 
 simulated function Tick(float DeltaTime)
@@ -42,6 +45,21 @@ simulated function Tick(float DeltaTime)
     {
         ScaleGlow = LifeSpan / InitialLifeSpan;
     }
+
+            // In InstaZapBeam.uc PostBeginPlay():
+    if (Level.NetMode != NM_DedicatedServer)
+        SetTimer(0.05, true); // adjust interval for denser/sparser snow trail
+
+    // Add this function to InstaZapBeam.uc:
+    simulated function Timer()
+    {
+        local tigRicoTrail T;
+
+        T = Spawn(class'tigRicoTrail',,, Location);
+        if (T != None)
+            T.SetTeam(MyTeam);
+    }
+
 }
 
 simulated function AnimEnd()
