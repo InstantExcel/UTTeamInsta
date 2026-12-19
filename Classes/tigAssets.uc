@@ -187,8 +187,10 @@ class tigAssets extends Object abstract;
 #exec MESH IMPORT MESH=BeamFxSmall ANIVFILE=Models\BeamNoiseFXSmall_a.3d DATAFILE=Models\BeamNoiseFXSmall_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
 #exec MESH ORIGIN MESH=BeamFxSmall X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
 
+
+
 #exec MESH SEQUENCE MESH=BeamFxSmall SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
-#exec MESH SEQUENCE MESH=BeamFxSmall SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+#exec MESH SEQUENCE MESH=BeamFxSmall SEQ=SpinMEee    STARTFRAME=1 NUMFRAMES=19 RATE=24
 
 // :: Tiny Beam :: 
 #exec MESHMAP NEW MESHMAP=BeamFxSmall MESH=BeamFxSmall
@@ -216,3 +218,5 @@ class tigAssets extends Object abstract;
 #exec AUDIO IMPORT FILE="Sounds\tigVerySmallHiTinyLazer.wav" NAME="tigVerySmallHiTinyLazer" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigAmbientlooop.wav" NAME="tigAmbientlooop" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigMedHitNewDec.wav" NAME="tigMedHitNewDec" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigblipsloop_beefy.wav" NAME="tigblipsloop_beefy" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigAmbientlooop_beefy.wav" NAME="tigAmbientlooop_beefy" GROUP="Arghg"

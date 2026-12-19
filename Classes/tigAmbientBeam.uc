@@ -4,12 +4,14 @@
 class tigAmbientBeam expands tigEffect;
 
 var() float VisualFadeTime;
+var() byte initialSoundPitch;
 
 simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
 
-    Velocity = Vector(Rotation) * 1000.0;
+    Velocity = Vector(Rotation) * 5000.0;
+    LoopAnim('SpinMEee', 1.0); // adjust rate (e.g., 2.0 for faster spin)
 }
 
 simulated event Tick(float DeltaTime)
@@ -40,11 +42,13 @@ simulated event Tick(float DeltaTime)
     // Audio fade: 100% -> 0% over full 2.0 second lifespan
     AudAlpha = FClamp(LifeSpan / default.LifeSpan, 0.0, 1.0);
     SoundVolume = byte(float(default.SoundVolume) * AudAlpha);
+    SoundPitch= byte(float(default.initialSoundPitch) - ( default.initialSoundPitch * AudAlpha *0.21));
+    
 }
 
 defaultproperties
 {
-    DrawScale=15;
+    DrawScale=1;
     VisualFadeTime=1.500000
     bFadeScaleGlow=False
     bFadeDrawScale=False
@@ -59,9 +63,12 @@ defaultproperties
     bUnlit=True
     ScaleGlow=1.000000
     LifeSpan=2.000000
-    AmbientSound=Sound'TeamInsta.Arghg.tigAmbientlooop'
-    SoundRadius=128
-    SoundVolume=200
-    SoundPitch=64
+    AmbientSound=Sound'TeamInsta.Arghg.tigblipsloop_beefy'
+    SoundRadius=64
+    SoundVolume=120
+    SoundPitch=128
     RemoteRole=ROLE_None
+    AnimSequence=SpinMEee
+    bClientAnim=True
+    initialSoundPitch=32
 }

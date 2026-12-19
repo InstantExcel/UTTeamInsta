@@ -203,9 +203,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
 
         if (HitAngle < -0.99)
         {
-            AirHitFX = Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
-            AirHitFX.SetTeam(MyTeam);
-            AirHitFX.DrawScale = 0.55;
+            //AirHitFX = Spawn(Class'tigAirHit',,, HitLocation + HitNormal * 8, rotator(HitNormal));
+            //AirHitFX.SetTeam(MyTeam);
+            //AirHitFX.DrawScale = 0.55;
         }
         else
         {
