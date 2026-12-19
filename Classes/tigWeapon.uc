@@ -27,24 +27,31 @@ simulated function PostBeginPlay()
     MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
 }
 
-simulated function BringUp()
+simulated function UpdateTeamSkins()
 {
-    Super.BringUp();
+    local byte NewTeam;
 
-    MyTeam = GetOwnerTeam();
-    MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
-    MultiSkins[1] = WeaponSkins[MyTeam];
-    MultiSkins[2] = WeaponSkins[MyTeam];
+    NewTeam = GetOwnerTeam();
+    if (NewTeam != MyTeam)
+    {
+        MyTeam = NewTeam;
+        MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
+        MultiSkins[1] = WeaponSkins[MyTeam];
+        MultiSkins[2] = WeaponSkins[MyTeam];
+    }
 }
 
-simulated function RenderOverlays(Canvas Canvas)
+function GiveTo(Pawn Other)
 {
-    MyTeam = GetOwnerTeam();
-    MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
-    MultiSkins[1] = WeaponSkins[MyTeam];
-    MultiSkins[2] = WeaponSkins[MyTeam];
+    Super.GiveTo(Other);
+    UpdateTeamSkins();
+}
 
-    Super.RenderOverlays(Canvas);
+simulated function Tick(float DeltaTime)
+{
+    Super.Tick(DeltaTime);
+    if (Owner != None && Level.NetMode != NM_DedicatedServer)
+        UpdateTeamSkins();
 }
 
 simulated function byte GetOwnerTeam()
