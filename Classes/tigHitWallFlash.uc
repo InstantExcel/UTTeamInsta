@@ -8,7 +8,7 @@ defaultproperties
       CoronaTimeCurve=4.000000
       RemoteRole=ROLE_None
       LifeSpan=0.2500000
-      Skin=Texture'TeamInsta.Skins.blingj0'
+      Skin=Texture'TeamInsta.Skins.blingj4'
       DrawScale=2.000000
       LightType=LT_Steady
       LightEffect=LE_NonIncidence

@@ -11,6 +11,7 @@ var byte MyTeam;
 var texture TeamSkins[5];
 var sound tigEffectSound;
 var int MultiSkinSlot;
+var int BouncesLeft;
 
 function SetTeam(byte NewTeam)
 {
@@ -35,6 +36,10 @@ simulated function PostBeginPlay()
     Velocity = (Speed + (Frand() * 400)) * Vector(Rotation);
     PlayAnim('Shoot', 0.6);
 
+    if (Level.NetMode != NM_DedicatedServer)
+        SetTimer(0.05, true); // adjust interval for denser/sparser snow trail
+
+
 
 
 }
@@ -45,12 +50,13 @@ simulated function Tick(float DeltaTime)
     {
         ScaleGlow = LifeSpan / InitialLifeSpan;
     }
+            
+    SoundPitch = 48 + ( 32 *  (vSize(Velocity)  / MaxSpeed)) ; // range 48–95 (64 is normal pitch)
 
-            // In InstaZapBeam.uc PostBeginPlay():
-    if (Level.NetMode != NM_DedicatedServer)
-        SetTimer(0.05, true); // adjust interval for denser/sparser snow trail
 
-    // Add this function to InstaZapBeam.uc:
+}
+
+
     simulated function Timer()
     {
         local tigRicoTrail T;
@@ -60,8 +66,6 @@ simulated function Tick(float DeltaTime)
             T.SetTeam(MyTeam);
     }
 
-}
-
 simulated function AnimEnd()
 {
     if (AnimSequence == 'Shoot')
@@ -70,13 +74,22 @@ simulated function AnimEnd()
     }
 }
 
+// Replace HitWall in InstaZapBeam.uc
 simulated function HitWall(vector HitNormal, actor Wall)
 {
     MyImpactFX = Spawn(Class'tigSmallRicoHit',,, Location, Rotation);
-
     if (MyImpactFX != None)
     {
         MyImpactFX.SetTeam(MyTeam);
+    }
+
+    if (BouncesLeft > 0)
+    {
+        BouncesLeft--;
+        Velocity = MirrorVectorByNormal(Velocity * 0.85, HitNormal);
+        SetLocation(Location + HitNormal * 4.0);
+        SetRotation(rotator(Velocity));
+        return;
     }
 
     Destroy();
@@ -102,7 +115,7 @@ defaultproperties
     Speed=2400.000000
     MaxSpeed=2400.000000
     DrawScale=2
-    LifeSpan=2.000000
+    LifeSpan=4.000000
     InitialLifeSpan=1.000000
     ScaleGlow=1.000000
     bNetTemporary=True
@@ -112,4 +125,5 @@ defaultproperties
     SoundRadius=48
     SoundVolume=180
     SoundPitch=64
+    BouncesLeft=2
 }

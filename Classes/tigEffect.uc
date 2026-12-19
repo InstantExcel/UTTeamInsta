@@ -52,6 +52,7 @@ function AutoSetTeam()
     {
         MyTeam = ClampTeam(Instigator.PlayerReplicationInfo.Team);
     }
+    SetTeam(MyTeam);
 }
 
 simulated function PostBeginPlay()

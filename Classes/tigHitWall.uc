@@ -37,7 +37,7 @@ defaultproperties
       CoronaTimeCurve=2.000000
       RemoteRole=ROLE_SimulatedProxy
       LifeSpan=1.000000
-      Skin=Texture'TeamInsta.Skins.blingj0'
+      Skin=Texture'TeamInsta.Skins.blingj4'
       DrawScale=4.000000
       SpriteProjForward=30.000000
       LightType=LT_Steady

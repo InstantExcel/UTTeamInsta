@@ -3,6 +3,7 @@
 //=============================================================================
 class TigSplodBlob expands tigEffect;
 
+
 defaultproperties
 {
     StartAnim='Kersplode'
@@ -19,11 +20,8 @@ defaultproperties
     Mesh=Blobber
     Style=STY_Translucent
     bUnlit=True
-    Speed=0.000000
-    MaxSpeed=0.000000
     DrawScale=40
     LifeSpan=4.000000
-    InitialLifeSpan=2.800000
     ScaleGlow=1.000000
     bNetTemporary=True
     bGameRelevant=False

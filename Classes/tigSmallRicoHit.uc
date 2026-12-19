@@ -11,7 +11,6 @@ defaultproperties
     DrawType=DT_Mesh
     Mesh=RicoZappHit
     Style=STY_Translucent
-    MultiSkin(0)=Texture'TeamInsta.Skins.glbskn_4'
     Skin(0)=Texture'TeamInsta.Skins.glbskn_4'
     bUnlit=True
     DrawScale=0.25
