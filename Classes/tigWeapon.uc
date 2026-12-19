@@ -120,12 +120,14 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local tigWallBlob Blob;
     local rotator BlobRot;
     local int k;
-
+    local vector BeamDir;
+    local float BeamLen, Dist;
+    local tigAmbientBeam AmbBeam;
 
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
 
-    StartTrace = Pawn(Owner).Location;
+    StartTrace = Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z;
     AimRotation = Pawn(Owner).ViewRotation;
     HitAngle = X Dot HitNormal;
 
@@ -191,7 +193,9 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             if (Blob != None)
                 Blob.SetTeam(MyTeam);
         }
-
+        // :: Do scorch mark!! ::
+        if ( Level.NetMode != NM_DedicatedServer )
+            Spawn(class'tigWallMark',,, HitLocation, rotator(HitNormal));
 
         SplodBlobFx = Spawn(class'TigSplodBlob', Killer,, HitLocation, rotator(HitNormal));
         SplodBlobFx.SetTeam(MyTeam);
@@ -235,7 +239,20 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         }
     }
 
-    SpawnEffect(HitLocation, Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z);
+    SpawnEffect(HitLocation, StartTrace);
+
+    if ( Level.NetMode != NM_DedicatedServer )
+    {
+        BeamDir = Normal(HitLocation - StartTrace);
+        BeamLen = VSize(HitLocation - StartTrace);
+
+        for ( Dist = 0.0; Dist <= BeamLen; Dist += 1024.0 )
+        {
+            AmbBeam = Spawn(class'tigAmbientBeam',,, StartTrace + BeamDir * Dist, rotator(BeamDir));
+            if ( AmbBeam != None )
+                AmbBeam.SetTeam(MyTeam);
+        }
+    }
 
     if( Victim != None )
     {

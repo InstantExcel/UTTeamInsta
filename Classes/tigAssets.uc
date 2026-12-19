@@ -31,6 +31,10 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=bigbling4 FILE=Textures\bigbling4.pcx GROUP=Skins 
 
+// :: Hit EFFECT!!! ::  
+#exec TEXTURE IMPORT NAME=tigHitOverlayBig FILE=Textures\tigHitOverlayBig.bmp GROUP=Skins 
+
+
 #exec TEXTURE IMPORT NAME=octgun_glass_n00 FILE=Textures\octgun_glass_n00.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=octgun_glass_n01 FILE=Textures\octgun_glass_n01.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=octgun_glass_n02 FILE=Textures\octgun_glass_n02.pcx GROUP=Skins 
@@ -180,6 +184,19 @@ class tigAssets extends Object abstract;
 #exec MESHMAP NEW MESHMAP=Blobber MESH=Blobber
 #exec MESHMAP SCALE MESHMAP=Blobber X=0.1 Y=0.1 Z=0.2
 
+#exec MESH IMPORT MESH=BeamFxSmall ANIVFILE=Models\BeamNoiseFXSmall_a.3d DATAFILE=Models\BeamNoiseFXSmall_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=BeamFxSmall X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=BeamFxSmall SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
+#exec MESH SEQUENCE MESH=BeamFxSmall SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+
+// :: Tiny Beam :: 
+#exec MESHMAP NEW MESHMAP=BeamFxSmall MESH=BeamFxSmall
+#exec MESHMAP SCALE MESHMAP=BeamFxSmall X=0.1 Y=0.1 Z=0.2
+
+#exec MESHMAP SETTEXTURE MESHMAP=BeamFxSmall NUM=0 TEXTURE=glbskn_0
+
+
 // --- Sounds ---
 #exec AUDIO IMPORT FILE="Sounds\BigSplosm.wav" NAME="BigSplosm" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\TigShootFx.wav" NAME="TigShootFx" GROUP="Arghg"
@@ -194,3 +211,8 @@ class tigAssets extends Object abstract;
 #exec AUDIO IMPORT FILE="Sounds\tigblipsloopAlt.wav" NAME="tigblipsloopAlt" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigEnemySplat.wav" NAME="tigEnemySplat" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigHitFadeFade.wav" NAME="tigHitFadeFade" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigfloaterblobdespawn.wav" NAME="tigfloaterblobdespawn" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigfloaterblob.wav" NAME="tigfloaterblob" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigVerySmallHiTinyLazer.wav" NAME="tigVerySmallHiTinyLazer" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigAmbientlooop.wav" NAME="tigAmbientlooop" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigMedHitNewDec.wav" NAME="tigMedHitNewDec" GROUP="Arghg"

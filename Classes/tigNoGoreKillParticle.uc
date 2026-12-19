@@ -10,7 +10,7 @@ defaultproperties
       bParticles=True
       Style=STY_Modulated
       Texture=Texture'TeamInsta.Skins.ShadowBallFx'
-      DrawScale=0.125
+      DrawScale=0.0125
       bMeshEnviroMap=False
       tigEffectSound=None
       ScaleGlow=4

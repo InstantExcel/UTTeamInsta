@@ -308,13 +308,18 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local int j;
     local rotator RandRot;
     local Vector SplodPos;
+    local tigAmbientBeam AmbBeam;
+    local float BeamLen, Dist;
 
     Killer=Pawn(Owner);
     Victim=Pawn(Other);
 
 
 
-    StartTrace = Pawn(Owner).Location; //+ Pawn(Owner).EyeHeight * vect(0,0,1);
+    //StartTrace = Pawn(Owner).Location; //+ Pawn(Owner).EyeHeight * vect(0,0,1);
+
+    StartTrace = Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z;
+
     AimRotation = Pawn(Owner).ViewRotation;
 
     //SpawnBeam(StartTrace, HitLocation, AimRotation);
@@ -543,6 +548,21 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
    
         Other.TakeDamage(HitDamage, Pawn(Owner), HitLocation, 60000.0*X, MyDamageType);
     }
+
+
+
+            if ( Level.NetMode != NM_DedicatedServer )
+            {
+                BeamDir = Normal(HitLocation - StartTrace);
+                BeamLen = VSize(HitLocation - StartTrace);
+
+                for ( Dist = 0.0; Dist <= BeamLen; Dist += 1024.0 )
+                {
+                    AmbBeam = Spawn(class'tigAmbientBeam',,, StartTrace + BeamDir * Dist, rotator(BeamDir));
+                    if ( AmbBeam != None )
+                        AmbBeam.SetTeam(MyTeam);
+                }
+            }
      
 }
 

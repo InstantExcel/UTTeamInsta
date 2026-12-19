@@ -11,11 +11,11 @@ defaultproperties
       LifeSpan=0.500000
       DrawType=DT_Mesh
       Style=STY_Modulated
-      Texture=Texture'TeamInsta.Skins.tigNoGoreShadow'
+      Texture=None
       Skin=Texture'TeamInsta.Skins.tigNoGoreShadow'
       Fatness=110
-      bUnlit=True
+      bUnlit=False
       bMeshEnviroMap=False
-      ScaleGlow=4
+      ScaleGlow=0.2
       tigEffectSound=None
 }

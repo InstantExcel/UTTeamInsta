@@ -1,0 +1,67 @@
+//=============================================================================
+// BeamNoiseFXSmall.
+//=============================================================================
+class tigAmbientBeam expands tigEffect;
+
+var() float VisualFadeTime;
+
+simulated function PostBeginPlay()
+{
+    Super.PostBeginPlay();
+
+    Velocity = Vector(Rotation) * 1000.0;
+}
+
+simulated event Tick(float DeltaTime)
+{
+    local float Elapsed;
+    local float VisAlpha;
+    local float AudAlpha;
+
+    if ( Level.NetMode == NM_DedicatedServer || default.LifeSpan <= 0.0 )
+        return;
+
+    Elapsed = default.LifeSpan - LifeSpan;
+
+    // Visual fade: 100% -> 0% over 1.5 seconds, then hidden
+    if ( Elapsed < VisualFadeTime )
+    {
+        VisAlpha = FClamp(1.0 - (Elapsed / VisualFadeTime), 0.0, 1.0);
+        ScaleGlow = default.ScaleGlow * VisAlpha;
+        AmbientGlow = ScaleGlow * 210;
+    }
+    else
+    {
+        ScaleGlow = 0.0;
+        AmbientGlow = 0;
+        bHidden = True;
+    }
+
+    // Audio fade: 100% -> 0% over full 2.0 second lifespan
+    AudAlpha = FClamp(LifeSpan / default.LifeSpan, 0.0, 1.0);
+    SoundVolume = byte(float(default.SoundVolume) * AudAlpha);
+}
+
+defaultproperties
+{
+    DrawScale=15;
+    VisualFadeTime=1.500000
+    bFadeScaleGlow=False
+    bFadeDrawScale=False
+    bFadeLight=False
+    tigEffectSound=None
+    Physics=PHYS_Projectile
+    bCollideWorld=False
+    bCollideActors=False
+    DrawType=DT_Mesh
+    Mesh=BeamFxSmall
+    Style=STY_Translucent
+    bUnlit=True
+    ScaleGlow=1.000000
+    LifeSpan=2.000000
+    AmbientSound=Sound'TeamInsta.Arghg.tigAmbientlooop'
+    SoundRadius=128
+    SoundVolume=200
+    SoundPitch=64
+    RemoteRole=ROLE_None
+}
