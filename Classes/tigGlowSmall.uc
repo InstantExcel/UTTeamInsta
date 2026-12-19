@@ -7,8 +7,8 @@ defaultproperties
 {
     bFadeDrawScale=True
     LifeSpan=2.500000
-    Skin=Texture'TeamInsta.Skins.blingj0'
-    Texture=Texture'TeamInsta.Skins.blingj0'
+    Skin=Texture'TeamInsta.Skins.blingj4'
+    Texture=Texture'TeamInsta.Skins.blingj4'
     DrawScale=1.50000
     DrawType=DT_Sprite
     Style=STY_Translucent

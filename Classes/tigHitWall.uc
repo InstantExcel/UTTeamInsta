@@ -5,31 +5,44 @@ class tigHitWall extends tigCoronaEffect;
 
 var() class<tigCoronaEffect> FlashClass;
 var() class<tigEffect> GlowClass;
+var bool bExtrasSpawned;
 
-simulated event PostBeginPlay()
+
+function AutoSetTeam()
+{
+    // Wait for caller to call SetTeam(MyTeam) explicitly
+}
+
+function SetTeam(byte NewTeam)
 {
     local tigCoronaEffect FlashEffect;
     local tigEffect GlowEffect;
 
-    Super.PostBeginPlay();
+    Super.SetTeam(NewTeam);
 
-    if( FlashClass != None && Level.NetMode != NM_DedicatedServer )
+    if ( !bExtrasSpawned && Level.NetMode != NM_DedicatedServer )
     {
-        FlashEffect = Spawn(FlashClass);
-        if (FlashEffect != None)
-            FlashEffect.SetTeam(MyTeam);
-    }
+        bExtrasSpawned = True;
 
-    if( GlowClass != None && Level.NetMode != NM_DedicatedServer )
-    {
-        GlowEffect = Spawn(GlowClass);
-        if (GlowEffect != None)
-            GlowEffect.SetTeam(MyTeam);
+        if ( FlashClass != None )
+        {
+            FlashEffect = Spawn(FlashClass);
+            if ( FlashEffect != None )
+                FlashEffect.SetTeam(MyTeam);
+        }
+
+        if ( GlowClass != None )
+        {
+            GlowEffect = Spawn(GlowClass);
+            if ( GlowEffect != None )
+                GlowEffect.SetTeam(MyTeam);
+        }
     }
 }
 
 defaultproperties
 {
+      bExtrasSpawned=False
       bFadeLight=True
       TimeCurve=2.000000
       FlashClass=Class'TeamInsta.tigHitWallFlash'
