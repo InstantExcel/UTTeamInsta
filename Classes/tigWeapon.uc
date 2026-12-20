@@ -192,9 +192,7 @@ function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vecto
         WallFx.SetTeam(MyTeam);
 
     // 4. Dendritic lightning burst erupting outward from the BSP surface
-    LightningFX = Spawn(class'tigPlasmaLightFX',,, SpawnLoc, HitRot);
-    if (LightningFX != None)
-        LightningFX.InitLightning(MyTeam, HitNormal);
+    SpawnBSPLightningArc(SpawnLoc, HitNormal, MyTeam);
 
 }
 
@@ -218,6 +216,53 @@ function SpawnAmbientBeams(vector StartTrace, vector HitLocation)
     }
 }
 
+
+// ::: BEEEEEEEEEEEEEEEMS
+
+
+function SpawnBSPLightningArc(vector SpawnLoc, vector HitNormal, byte TeamNum)
+{
+    local tigPlasmaLightFX FX;
+    local vector RayDir, EndLoc, ArcHitLoc, ArcHitNorm;
+    local Actor HitActor;
+    local int i, Attempt, NumArcs;
+    local bool bFoundTarget;
+
+    NumArcs = 3 + Rand(3); // 3 to 5 seeking arcs per wall hit
+
+    for (i = 0; i < NumArcs; i++)
+    {
+        bFoundTarget = False;
+
+        // Try up to 10 random rays to find an adjacent wall, floor, or ceiling
+        for (Attempt = 0; Attempt < 10; Attempt++)
+        {
+            // Slight bias away from the surface so rays reach across to adjacent BSP faces
+            RayDir = Normal(VRand() + HitNormal * (FRand() * 0.6 - 0.2));
+            EndLoc = SpawnLoc + RayDir * 512.0;
+
+            HitActor = Trace(ArcHitLoc, ArcHitNorm, EndLoc, SpawnLoc, False);
+            if (HitActor == Level && VSize(ArcHitLoc - SpawnLoc) >= 48.0)
+            {
+                bFoundTarget = True;
+                break;
+            }
+        }
+
+        FX = Spawn(class'tigPlasmaLightFX',,, SpawnLoc, rotator(HitNormal));
+        if (FX != None)
+        {
+            // 2x larger scale & reach for wall hits
+            FX.MaxTreeRadius = 512.0;
+            FX.InitialLength = 96.0;
+
+            if (bFoundTarget)
+                FX.InitLightningToTarget(TeamNum, ArcHitLoc);
+            else
+                FX.InitLightning(TeamNum, HitNormal);
+        }
+    }
+}
 
 // 
 // :: Chechk for near miss, and make a noise near the victim to warn them! :D 
@@ -273,6 +318,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local Pawn Killer, Victim;
     local byte OtherTeam;
     local float HitAngle;
+    local tigPlasmaOrb Orb;
 
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
@@ -306,6 +352,13 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         //:: GIBS MOAR GIBSSS 
         SpawnGibLine(Victim, HitLocation, X, 8);
 
+        // :: Lightning stuff ::
+
+        // :: Spawn Ball ligthning ::
+        Orb = Spawn(class'tigPlasmaOrb',,, Victim.Location, Victim.Rotation);
+        if (Orb != None)
+            Orb.InitOrb(Victim.Velocity, X, MyTeam);
+
         MyRingFx = Spawn(class'tigFXring',,, HitLocation + HitNormal * 2, rotator(HitNormal));
 
         if (MyRingFx != None)
@@ -324,6 +377,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             }
         }
 
+        // Dendritic lightning burst on kill (4 to 7 arcs in random directions)
+        SpawnKillLightningBurst(HitLocation, MyTeam);
 
     }
 
@@ -422,6 +477,36 @@ function SpawnGibLine(Pawn Victim, vector HitLocation, vector BeamDir, int NumGi
     }
 }
 
+
+// :: MOOOOOARRRR LIGHTNINGGNGNGNG
+
+
+function SpawnKillLightningBurst(vector Origin, byte TeamNum)
+{
+    local tigPlasmaLightFX FX;
+    local vector RayDir, EndLoc, ArcHitLoc, ArcHitNorm;
+    local Actor HitActor;
+    local int i, NumArcs;
+
+    NumArcs = 4 + Rand(4); // 4 to 7 dendrites
+
+    for (i = 0; i < NumArcs; i++)
+    {
+        RayDir = VRand();
+        EndLoc = Origin + RayDir * 240.0;
+
+        FX = Spawn(class'tigPlasmaLightFX',,, Origin, rotator(RayDir));
+        if (FX != None)
+        {
+            // If a random ray hits nearby BSP, snap the arc to that wall/floor; otherwise free random walk
+            HitActor = Trace(ArcHitLoc, ArcHitNorm, EndLoc, Origin, False);
+            if (HitActor == Level && VSize(ArcHitLoc - Origin) >= 24.0)
+                FX.InitLightningToTarget(TeamNum, ArcHitLoc);
+            else
+                FX.InitLightning(TeamNum, RayDir);
+        }
+    }
+}
 
 defaultproperties
 {

@@ -12,7 +12,7 @@ defaultproperties
       bFadeLight=True
       Physics=PHYS_Rotating
       RemoteRole=ROLE_SimulatedProxy
-      LifeSpan=3.000000
+      LifeSpan=1.500000
       DrawType=DT_Mesh
       Mesh=LodMesh'TeamInsta.jtglobu'
       DrawScale=20.000000

@@ -175,5 +175,9 @@ defaultproperties
     SplitChance=0.350000
     MaxSplits=3
     MaxDepth=8
-    LifeSpan=0.200000
+    LifeSpan=0.800000
+    tigEffectSound=Sound'TeamInsta.Arghg.tigMedHitNewDec'
+    AmbientSound=None
+    SoundVolume=90
+    //
 }

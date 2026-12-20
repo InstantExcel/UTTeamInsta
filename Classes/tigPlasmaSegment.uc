@@ -8,7 +8,7 @@ defaultproperties
 {
     bFadeScaleGlow=True
     bFadeDrawScale=False
-    LifeSpan=0.250000
+    LifeSpan=0.70000
     DrawType=DT_Mesh
     Style=STY_Translucent
     bUnlit=True
@@ -21,4 +21,7 @@ defaultproperties
     DrawScale=1.000000
     ScaleGlow=1.500000
     RemoteRole=ROLE_SimulatedProxy
+    tigEffectSound=None
+    AmbientSound=None
+    SoundVolume=0
 }
