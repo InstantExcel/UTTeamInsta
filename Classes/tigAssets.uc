@@ -241,3 +241,4 @@ class tigAssets extends Object abstract;
 #exec AUDIO IMPORT FILE="Sounds\tigAmbientlooop_beefy.wav" NAME="tigAmbientlooop_beefy" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigRailgunFire.wav" NAME="tigRailgunFire" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\tigShockBeamLoop.wav" NAME="tigShockBeamLoop" GROUP="Arghg"
+#exec AUDIO IMPORT FILE="Sounds\tigSmallLightHit.wav" NAME="tigSmallLightHit" GROUP="Arghg"

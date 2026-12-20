@@ -77,12 +77,12 @@ defaultproperties
 {
     bFadeScaleGlow=True
     bFadeDrawScale=False
-    ArcRadius=333.000000
-    PulseInterval=0.150000
+    ArcRadius=600.000000
+    PulseInterval=0.250000
     MaxCarcassArcsPerPulse=2
     Physics=PHYS_Projectile
     RemoteRole=ROLE_SimulatedProxy
-    LifeSpan=2.000000
+    LifeSpan=1.000000
     DrawType=DT_Mesh
     Style=STY_Translucent
     bUnlit=True

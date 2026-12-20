@@ -2,9 +2,8 @@
 // tigPlasmaLightFX.uc
 // Generates a 3D dendritic lightning structure (random walk OR targeted arc).
 //=============================================================================
-class tigPlasmaLightFX extends Actor;
+class tigPlasmaLightFX extends tigEffect;
 
-var byte MyTeam;
 var float MeshUnitLength;    // Exact length of tigPlasmaLine at DrawScale=1.0 in UnrealEd
 var float InitialLength;     // Length of the first branch segment (uu)
 var float LengthDecay;       // Multiplier per step (for random walk mode)
@@ -17,18 +16,34 @@ var int MaxSplits;           // Max number of bifurcations allowed per tree
 var int MaxDepth;            // Safety cap on recursion depth
 var int SplitsUsed;
 
-// Mode A: Random walk in 3D space (optional InitialDir)
+
+function PostBeginPlay() 
+{
+
+// :: Do nothing ::
+
+}
+
+
+// Mode A: Random walk in 3D space (if InitialDir is provided, deflects >= 5 deg off its plane)
 function InitLightning(byte KillerTeam, optional vector InitialDir)
 {
-    MyTeam = KillerTeam;
+    local vector StartDir, PlaneNorm;
+
+    SetTeam(KillerTeam);
     SplitsUsed = 0;
 
     if (VSize(InitialDir) < 0.01)
-        InitialDir = VRand();
+    {
+        StartDir = VRand();
+    }
     else
-        InitialDir = Normal(InitialDir);
+    {
+        PlaneNorm = Normal(InitialDir);
+        StartDir = RandomDirAbovePlane(PlaneNorm, 5.0);
+    }
 
-    BuildRandomBranch(Location, InitialDir, InitialLength, 0);
+    BuildRandomBranch(Location, StartDir, InitialLength, 0);
     LifeSpan = 0.05;
 }
 
@@ -38,7 +53,7 @@ function InitLightningToTarget(byte KillerTeam, vector TargetLocation)
     local vector ToTarget;
     local float Dist;
 
-    MyTeam = KillerTeam;
+    SetTeam(KillerTeam);
     SplitsUsed = 0;
 
     ToTarget = TargetLocation - Location;
@@ -50,12 +65,37 @@ function InitLightningToTarget(byte KillerTeam, vector TargetLocation)
         return;
     }
 
-    // Clamp target distance to MaxTreeRadius so uniform DrawScale stays reasonable
     if (Dist > MaxTreeRadius)
         TargetLocation = Location + Normal(ToTarget) * MaxTreeRadius;
 
     BuildTargetedBranch(Location, TargetLocation, InitialLength, 0);
     LifeSpan = 0.05;
+}
+
+function vector RandomDirAbovePlane(vector PlaneNormal, float MinDeg)
+{
+    local vector Candidate;
+    local float MinDot, DotVal;
+    local int Attempts;
+
+    MinDot = Sin(MinDeg * 0.01745329); // sin(5 deg)
+
+    for (Attempts = 0; Attempts < 12; Attempts++)
+    {
+        Candidate = VRand();
+        DotVal = Candidate dot PlaneNormal;
+
+        if (DotVal < 0.0)
+        {
+            Candidate = -Candidate;
+            DotVal = -DotVal;
+        }
+
+        if (DotVal >= MinDot)
+            return Normal(Candidate);
+    }
+
+    return Normal(PlaneNormal + VRand() * 0.5);
 }
 
 function vector RandomDirInCone(vector BaseDir, float MaxDeg)
@@ -64,7 +104,7 @@ function vector RandomDirInCone(vector BaseDir, float MaxDeg)
     local float MaxRotUnits;
 
     BaseRot = rotator(Normal(BaseDir));
-    MaxRotUnits = MaxDeg * 182.044; // 65536 / 360
+    MaxRotUnits = MaxDeg * 182.044;
 
     BaseRot.Pitch += (FRand() * 2.0 - 1.0) * MaxRotUnits;
     BaseRot.Yaw   += (FRand() * 2.0 - 1.0) * MaxRotUnits;
@@ -76,6 +116,8 @@ function vector RandomDirInCone(vector BaseDir, float MaxDeg)
 function SpawnSegment(vector StartPt, vector Dir, float SegLen)
 {
     local tigPlasmaSegment Seg;
+    local tigWallBlob Blob;
+    local float RawPitch;
 
     if (SegLen < 1.0)
         return;
@@ -85,6 +127,21 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
     {
         Seg.DrawScale = SegLen / MeshUnitLength;
         Seg.SetTeam(MyTeam);
+    }
+
+    // 5% chance to spawn a tigWallBlob at this branch
+    if (FRand() < 0.05)
+    {
+        Blob = Spawn(class'tigWallBlob',,, StartPt, rotator(Dir));
+        if (Blob != None)
+            Blob.SetTeam(MyTeam);
+    }
+
+    // 10% chance to play tigEffectSound with pitch scaled inversely by branch length
+    if (FRand() < 0.10 && tigEffectSound != None)
+    {
+        RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
+        PlaySound(tigEffectSound, SLOT_None, 1.0, False, 512.0, RawPitch / 64.0);
     }
 }
 
@@ -97,7 +154,6 @@ function BuildRandomBranch(vector StartPt, vector Dir, float SegLen, int Depth)
     if (Depth >= MaxDepth || SegLen < MinLength)
         return;
 
-    // Enforce 256uu tree limit
     if (VSize(StartPt - Location) >= MaxTreeRadius)
         return;
 
@@ -132,14 +188,12 @@ function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int
     if (DistRemaining < 1.0)
         return;
 
-    // Final snap segment connects cleanly to TargetPt
     if (DistRemaining <= StepLen * 1.25 || Depth == MaxDepth - 1)
     {
         SpawnSegment(StartPt, Normal(ToTarget), DistRemaining);
         return;
     }
 
-    // Walk toward target with angular jitter
     Dir = RandomDirInCone(Normal(ToTarget), TargetJitterDeg);
     ActualLen = StepLen * (0.85 + FRand() * 0.30);
     if (ActualLen > DistRemaining)
@@ -148,7 +202,6 @@ function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int
     SpawnSegment(StartPt, Dir, ActualLen);
     EndPt = StartPt + (Dir * ActualLen);
 
-    // Optional short side-branch bifurcation
     if (SplitsUsed < MaxSplits && FRand() < SplitChance)
     {
         SplitsUsed++;
@@ -156,7 +209,6 @@ function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int
         BuildRandomBranch(EndPt, SplitDir, ActualLen * 0.65, Depth + 2);
     }
 
-    // Continue main trunk toward target
     BuildTargetedBranch(EndPt, TargetPt, StepLen, Depth + 1);
 }
 
@@ -166,18 +218,17 @@ defaultproperties
     bHidden=True
     DrawType=DT_None
     MeshUnitLength=52.000000
-    InitialLength=48.000000
+    InitialLength=64.000000
     LengthDecay=0.780000
     MinLength=12.000000
-    MaxTreeRadius=256.000000
+    MaxTreeRadius=800.000000
     MaxConeDeg=30.000000
     TargetJitterDeg=22.000000
     SplitChance=0.350000
     MaxSplits=3
     MaxDepth=8
     LifeSpan=0.800000
-    tigEffectSound=Sound'TeamInsta.Arghg.tigMedHitNewDec'
+    tigEffectSound=Sound'TeamInsta.Arghg.tigSmallLightHit'
     AmbientSound=None
     SoundVolume=90
-    //
 }
