@@ -127,6 +127,17 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
     {
         Seg.DrawScale = SegLen / MeshUnitLength;
         Seg.SetTeam(MyTeam);
+
+            // 10% chance to play tigEffectSound with pitch scaled inversely by branch length
+            if (FRand() < 0.10 && tigEffectSound != None)
+            {
+                RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
+                Seg.PlaySound(tigEffectSound, SLOT_None, 2.0, False, 1600.0, RawPitch / 64.0);
+                Log("FX=" @ self @ " >> Sound Pitch: [" @ RawPitch @ "]");
+
+            }
+
+        
     }
 
     // 5% chance to spawn a tigWallBlob at this branch
@@ -137,12 +148,7 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
             Blob.SetTeam(MyTeam);
     }
 
-    // 10% chance to play tigEffectSound with pitch scaled inversely by branch length
-    if (FRand() < 0.10 && tigEffectSound != None)
-    {
-        RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
-        PlaySound(tigEffectSound, SLOT_None, 1.0, False, 512.0, RawPitch / 64.0);
-    }
+
 }
 
 // Mode A recursive builder
@@ -229,6 +235,7 @@ defaultproperties
     MaxDepth=8
     LifeSpan=0.800000
     tigEffectSound=Sound'TeamInsta.Arghg.tigSmallLightHit'
-    AmbientSound=None
-    SoundVolume=90
+    AmbientSound=Sound'TeamInsta.Arghg.tigAmbientlooop_beefy'
+    SoundVolume=45
+    SoundRadius=64
 }
