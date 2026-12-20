@@ -16,14 +16,10 @@ var int MaxSplits;           // Max number of bifurcations allowed per tree
 var int MaxDepth;            // Safety cap on recursion depth
 var int SplitsUsed;
 
-
-function PostBeginPlay() 
+simulated function PostBeginPlay()
 {
-
-// :: Do nothing ::
-
+    // Intentionally empty so tigEffect doesn't auto-play tigEffectSound on spawn
 }
-
 
 // Mode A: Random walk in 3D space (if InitialDir is provided, deflects >= 5 deg off its plane)
 function InitLightning(byte KillerTeam, optional vector InitialDir)
@@ -127,17 +123,6 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
     {
         Seg.DrawScale = SegLen / MeshUnitLength;
         Seg.SetTeam(MyTeam);
-
-            // 10% chance to play tigEffectSound with pitch scaled inversely by branch length
-            if (FRand() < 0.10 && tigEffectSound != None)
-            {
-                RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
-                Seg.PlaySound(tigEffectSound, SLOT_None, 2.0, False, 1600.0, RawPitch / 64.0);
-                Log("FX=" @ self @ " >> Sound Pitch: [" @ RawPitch @ "]");
-
-            }
-
-        
     }
 
     // 5% chance to spawn a tigWallBlob at this branch
@@ -148,14 +133,23 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
             Blob.SetTeam(MyTeam);
     }
 
-
+    // 10% chance to play tigEffectSound on the segment so it isn't cut off when this actor dies
+    if (FRand() < 0.10 && tigEffectSound != None)
+    {
+        RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
+        if (Seg != None)
+            Seg.PlaySound(tigEffectSound, SLOT_None, 2.0, False, 1600.0, RawPitch / 64.0);
+        Log("FX=" @ self @ "Sound Pitch: [" @ RawPitch @ "]");
+    }
 }
 
 // Mode A recursive builder
 function BuildRandomBranch(vector StartPt, vector Dir, float SegLen, int Depth)
 {
-    local vector EndPt, NextDir, SplitDir;
+    local vector EndPt, NextDir, SplitDir, HitLoc, HitNorm;
     local float NextLen;
+    local Actor HitActor;
+    local tigEffect Corona;
 
     if (Depth >= MaxDepth || SegLen < MinLength)
         return;
@@ -163,11 +157,31 @@ function BuildRandomBranch(vector StartPt, vector Dir, float SegLen, int Depth)
     if (VSize(StartPt - Location) >= MaxTreeRadius)
         return;
 
+    EndPt = StartPt + (Dir * SegLen);
+
+    // Hit-trace segments that are more than 4 steps along
+    if (Depth >= 4)
+    {
+        HitActor = Trace(HitLoc, HitNorm, EndPt, StartPt, False);
+        if (HitActor != None)
+        {
+            SpawnSegment(StartPt, Dir, VSize(HitLoc - StartPt));
+
+            Corona = Spawn(class'TeamInsta.tigHitWall',,, HitLoc + HitNorm * 2.0, rotator(HitNorm));
+            if (Corona != None)
+            {
+                Corona.DrawScale *= 0.4;
+                Corona.SetTeam(MyTeam);
+                Corona.PlaySound(Sound'TeamInsta.Arghg.tigMinHit', SLOT_None, 1.5, False, 1024.0, 1.0);
+            }
+
+            return;
+        }
+    }
+
     SpawnSegment(StartPt, Dir, SegLen);
 
-    EndPt   = StartPt + (Dir * SegLen);
     NextLen = SegLen * LengthDecay;
-
     NextDir = RandomDirInCone(Dir, MaxConeDeg);
     BuildRandomBranch(EndPt, NextDir, NextLen, Depth + 1);
 
@@ -182,8 +196,10 @@ function BuildRandomBranch(vector StartPt, vector Dir, float SegLen, int Depth)
 // Mode B recursive builder (biased toward TargetLocation)
 function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int Depth)
 {
-    local vector ToTarget, Dir, EndPt, SplitDir;
+    local vector ToTarget, Dir, EndPt, SplitDir, HitLoc, HitNorm;
     local float DistRemaining, ActualLen;
+    local Actor HitActor;
+    local tigEffect Corona;
 
     if (Depth >= MaxDepth)
         return;
@@ -205,8 +221,29 @@ function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int
     if (ActualLen > DistRemaining)
         ActualLen = DistRemaining;
 
-    SpawnSegment(StartPt, Dir, ActualLen);
     EndPt = StartPt + (Dir * ActualLen);
+
+    // Hit-trace segments that are more than 4 steps along
+    if (Depth >= 4)
+    {
+        HitActor = Trace(HitLoc, HitNorm, EndPt, StartPt, False);
+        if (HitActor != None)
+        {
+            SpawnSegment(StartPt, Dir, VSize(HitLoc - StartPt));
+
+            Corona = Spawn(class'TeamInsta.tigHitWall',,, HitLoc + HitNorm * 2.0, rotator(HitNorm));
+            if (Corona != None)
+            {
+                Corona.DrawScale *= 0.4;
+                Corona.SetTeam(MyTeam);
+                Corona.PlaySound(Sound'TeamInsta.Arghg.tigMinHit', SLOT_None, 1.5, False, 1024.0, 1.0);
+            }
+
+            return;
+        }
+    }
+
+    SpawnSegment(StartPt, Dir, ActualLen);
 
     if (SplitsUsed < MaxSplits && FRand() < SplitChance)
     {
@@ -235,7 +272,6 @@ defaultproperties
     MaxDepth=8
     LifeSpan=0.800000
     tigEffectSound=Sound'TeamInsta.Arghg.tigSmallLightHit'
-    AmbientSound=Sound'TeamInsta.Arghg.tigAmbientlooop_beefy'
-    SoundVolume=45
-    SoundRadius=64
+    AmbientSound=None
+    SoundVolume=90
 }
