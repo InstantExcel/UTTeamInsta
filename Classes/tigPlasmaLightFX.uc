@@ -1,0 +1,179 @@
+//=============================================================================
+// tigPlasmaLightFX.uc
+// Generates a 3D dendritic lightning structure (random walk OR targeted arc).
+//=============================================================================
+class tigPlasmaLightFX extends Actor;
+
+var byte MyTeam;
+var float MeshUnitLength;    // Exact length of tigPlasmaLine at DrawScale=1.0 in UnrealEd
+var float InitialLength;     // Length of the first branch segment (uu)
+var float LengthDecay;       // Multiplier per step (for random walk mode)
+var float MinLength;         // Stop recursing when segment length drops below this
+var float MaxTreeRadius;     // Hard cap on how far any branch can grow from origin (uu)
+var float MaxConeDeg;        // Max angle deviation from previous direction (degrees)
+var float TargetJitterDeg;   // Randomness cone around the target vector (Mode B)
+var float SplitChance;       // Probability a segment bifurcates (0.0 - 1.0)
+var int MaxSplits;           // Max number of bifurcations allowed per tree
+var int MaxDepth;            // Safety cap on recursion depth
+var int SplitsUsed;
+
+// Mode A: Random walk in 3D space (optional InitialDir)
+function InitLightning(byte KillerTeam, optional vector InitialDir)
+{
+    MyTeam = KillerTeam;
+    SplitsUsed = 0;
+
+    if (VSize(InitialDir) < 0.01)
+        InitialDir = VRand();
+    else
+        InitialDir = Normal(InitialDir);
+
+    BuildRandomBranch(Location, InitialDir, InitialLength, 0);
+    LifeSpan = 0.05;
+}
+
+// Mode B: Walk with randomness toward a specific X/Y/Z TargetLocation
+function InitLightningToTarget(byte KillerTeam, vector TargetLocation)
+{
+    local vector ToTarget;
+    local float Dist;
+
+    MyTeam = KillerTeam;
+    SplitsUsed = 0;
+
+    ToTarget = TargetLocation - Location;
+    Dist = VSize(ToTarget);
+
+    if (Dist < 1.0)
+    {
+        LifeSpan = 0.05;
+        return;
+    }
+
+    // Clamp target distance to MaxTreeRadius so uniform DrawScale stays reasonable
+    if (Dist > MaxTreeRadius)
+        TargetLocation = Location + Normal(ToTarget) * MaxTreeRadius;
+
+    BuildTargetedBranch(Location, TargetLocation, InitialLength, 0);
+    LifeSpan = 0.05;
+}
+
+function vector RandomDirInCone(vector BaseDir, float MaxDeg)
+{
+    local rotator BaseRot;
+    local float MaxRotUnits;
+
+    BaseRot = rotator(Normal(BaseDir));
+    MaxRotUnits = MaxDeg * 182.044; // 65536 / 360
+
+    BaseRot.Pitch += (FRand() * 2.0 - 1.0) * MaxRotUnits;
+    BaseRot.Yaw   += (FRand() * 2.0 - 1.0) * MaxRotUnits;
+    BaseRot.Roll   = Rand(65536);
+
+    return Normal(vector(BaseRot));
+}
+
+function SpawnSegment(vector StartPt, vector Dir, float SegLen)
+{
+    local tigPlasmaSegment Seg;
+
+    if (SegLen < 1.0)
+        return;
+
+    Seg = Spawn(class'tigPlasmaSegment',,, StartPt, rotator(Dir));
+    if (Seg != None)
+    {
+        Seg.DrawScale = SegLen / MeshUnitLength;
+        Seg.SetTeam(MyTeam);
+    }
+}
+
+// Mode A recursive builder
+function BuildRandomBranch(vector StartPt, vector Dir, float SegLen, int Depth)
+{
+    local vector EndPt, NextDir, SplitDir;
+    local float NextLen;
+
+    if (Depth >= MaxDepth || SegLen < MinLength)
+        return;
+
+    // Enforce 256uu tree limit
+    if (VSize(StartPt - Location) >= MaxTreeRadius)
+        return;
+
+    SpawnSegment(StartPt, Dir, SegLen);
+
+    EndPt   = StartPt + (Dir * SegLen);
+    NextLen = SegLen * LengthDecay;
+
+    NextDir = RandomDirInCone(Dir, MaxConeDeg);
+    BuildRandomBranch(EndPt, NextDir, NextLen, Depth + 1);
+
+    if (SplitsUsed < MaxSplits && FRand() < SplitChance)
+    {
+        SplitsUsed++;
+        SplitDir = RandomDirInCone(Dir, MaxConeDeg * 1.4);
+        BuildRandomBranch(EndPt, SplitDir, NextLen * 0.85, Depth + 1);
+    }
+}
+
+// Mode B recursive builder (biased toward TargetLocation)
+function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int Depth)
+{
+    local vector ToTarget, Dir, EndPt, SplitDir;
+    local float DistRemaining, ActualLen;
+
+    if (Depth >= MaxDepth)
+        return;
+
+    ToTarget = TargetPt - StartPt;
+    DistRemaining = VSize(ToTarget);
+
+    if (DistRemaining < 1.0)
+        return;
+
+    // Final snap segment connects cleanly to TargetPt
+    if (DistRemaining <= StepLen * 1.25 || Depth == MaxDepth - 1)
+    {
+        SpawnSegment(StartPt, Normal(ToTarget), DistRemaining);
+        return;
+    }
+
+    // Walk toward target with angular jitter
+    Dir = RandomDirInCone(Normal(ToTarget), TargetJitterDeg);
+    ActualLen = StepLen * (0.85 + FRand() * 0.30);
+    if (ActualLen > DistRemaining)
+        ActualLen = DistRemaining;
+
+    SpawnSegment(StartPt, Dir, ActualLen);
+    EndPt = StartPt + (Dir * ActualLen);
+
+    // Optional short side-branch bifurcation
+    if (SplitsUsed < MaxSplits && FRand() < SplitChance)
+    {
+        SplitsUsed++;
+        SplitDir = RandomDirInCone(Dir, MaxConeDeg * 1.5);
+        BuildRandomBranch(EndPt, SplitDir, ActualLen * 0.65, Depth + 2);
+    }
+
+    // Continue main trunk toward target
+    BuildTargetedBranch(EndPt, TargetPt, StepLen, Depth + 1);
+}
+
+defaultproperties
+{
+    RemoteRole=ROLE_SimulatedProxy
+    bHidden=True
+    DrawType=DT_None
+    MeshUnitLength=52.000000
+    InitialLength=48.000000
+    LengthDecay=0.780000
+    MinLength=12.000000
+    MaxTreeRadius=256.000000
+    MaxConeDeg=30.000000
+    TargetJitterDeg=22.000000
+    SplitChance=0.350000
+    MaxSplits=3
+    MaxDepth=8
+    LifeSpan=0.200000
+}

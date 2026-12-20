@@ -19,4 +19,12 @@ defaultproperties
 {
     DrawType=DT_Mesh
     Mesh=tigPlasmaLine
+
+    ScaleGlow=1.200000
+    TeamSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
+    TeamSkins(1)=Texture'TeamInsta.Skins.glbskn_1'
+    TeamSkins(2)=Texture'TeamInsta.Skins.glbskn_2'
+    TeamSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
+    TeamSkins(4)=Texture'TeamInsta.Skins.glbskn_4'
+
 }

@@ -158,6 +158,7 @@ function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vecto
     local rotator HitRot, BlobRot, BaseRot, SpreadRot;
     local vector ReflectVector, SpawnLoc;
     local int i;
+    local tigPlasmaLightFX LightningFX;
 
     HitRot = rotator(HitNormal);
     SpawnLoc = HitLocation + HitNormal * 4.0;
@@ -189,6 +190,11 @@ function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vecto
     WallFx = Spawn(class'TeamInsta.tigHitWall',,, HitLocation + HitNormal * 0.125, HitRot);
     if (WallFx != None)
         WallFx.SetTeam(MyTeam);
+
+    // 4. Dendritic lightning burst erupting outward from the BSP surface
+    LightningFX = Spawn(class'tigPlasmaLightFX',,, SpawnLoc, HitRot);
+    if (LightningFX != None)
+        LightningFX.InitLightning(MyTeam, HitNormal);
 
 }
 
