@@ -29,6 +29,21 @@ simulated function Tick(float DeltaTime)
     }
 }
 
+simulated function HitWall(vector HitNormal, actor HitWall)
+{
+    local tigSplatSmall Splat;
+
+    Splat = Spawn(class'tigSplatSmall',,, Location + HitNormal * 2.0, rotator(HitNormal));
+    if ( Splat != None )
+    {
+        Splat.SetTeam(MyTeam);
+        Splat.PlayAnim('Splosm', 0.25, 0.0); // slower than weapon wall hit
+        Splat.DrawScale = Splat.DrawScale *0.5; 
+    }
+
+    Destroy();
+}
+
 defaultproperties
 {
     bFadeDrawScale=False

@@ -15,18 +15,18 @@ replication
 simulated function PostBeginPlay()
 {
     if ( Level.NetMode != NM_DedicatedServer )
-        SetTimer(0.05, false);
+        SetTimer(0.025, false); // 2x faster propagation (was 0.05)
 }
 
 simulated function Timer()
 {
     local tigShockBeam r;
 
-    if (NumPuffs>0)
+    if (NumPuffs > 0)
     {
         r = Spawn(class'TeamInsta.tigShockBeam',,,Location+MoveAmount);
         r.RemoteRole = ROLE_None;
-        r.NumPuffs = NumPuffs -1;
+        r.NumPuffs = NumPuffs - 1;
         r.MoveAmount = MoveAmount;
         r.SetTeam(MyTeam);
     }
@@ -39,7 +39,7 @@ defaultproperties
       NumPuffs=0
       Physics=PHYS_Rotating
       RemoteRole=ROLE_SimulatedProxy
-      LifeSpan=0.270000
+      LifeSpan=0.540000
       Rotation=(Roll=20000)
       DrawType=DT_Mesh
       Style=STY_Translucent

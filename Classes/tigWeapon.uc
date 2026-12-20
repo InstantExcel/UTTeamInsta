@@ -150,19 +150,6 @@ function bool TryPainZoneSelfImmolate(Pawn Killer)
     return True;
 }
 
-function SpawnRicochetBeam(Pawn Killer, vector SpawnLoc, rotator BeamRot, float SpeedPCT)
-{
-    local InstaZapBeam Beam;
-
-    Beam = Spawn(class'InstaZapBeam', Killer,, SpawnLoc, BeamRot);
-    if (Beam != None)
-    {
-        Beam.Instigator = Killer;
-        Beam.Velocity = Vector(BeamRot) * Beam.Speed;
-        Beam.SetTeam(MyTeam);
-        Beam.SetSpeedPCT(SpeedPCT);
-    }
-}
 
 function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vector X, float HitAngle)
 {
@@ -199,33 +186,10 @@ function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vecto
         SplodBlobFx.DrawScale = 0.99;
     }
 
-    AirHitFX = Spawn(class'tigSplatSmall',,, HitLocation, HitRot);
-    if (AirHitFX != None)
-        AirHitFX.SetTeam(MyTeam);
-
     WallFx = Spawn(class'TeamInsta.tigHitWall',,, HitLocation + HitNormal * 0.125, HitRot);
     if (WallFx != None)
         WallFx.SetTeam(MyTeam);
 
-    // 4. Glancing ricochets
-    if (HitAngle >= -0.99)
-    {
-        ReflectVector = X - 2.0 * (X Dot HitNormal) * HitNormal;
-        BaseRot = rotator(ReflectVector);
-
-        // Main center ricochet
-        SpawnRicochetBeam(Killer, SpawnLoc, BaseRot, 90.0 + FRand() * 20.0);
-
-        // 4 scattered sub-beams
-        for (i = 0; i < 4; i++)
-        {
-            SpreadRot = BaseRot;
-            SpreadRot.Pitch += (FRand() * 5460) - 2730;
-            SpreadRot.Yaw   += (FRand() * 5460) - 2730;
-            SpreadRot.Roll  += Rand(65535);
-            SpawnRicochetBeam(Killer, SpawnLoc, SpreadRot, 80.0 + FRand() * 40.0);
-        }
-    }
 }
 
 function SpawnAmbientBeams(vector StartTrace, vector HitLocation)
@@ -248,6 +212,52 @@ function SpawnAmbientBeams(vector StartTrace, vector HitLocation)
     }
 }
 
+
+// 
+// :: Chechk for near miss, and make a noise near the victim to warn them! :D 
+// 
+
+
+function CheckNearMiss(vector BeamStart, vector BeamEnd, Actor DirectHit)
+{
+    local Pawn P;
+    local vector BeamDir, ToPawn, ClosestPt;
+    local float BeamLen, Proj, Dist;
+
+    BeamDir = BeamEnd - BeamStart;
+    BeamLen = VSize(BeamDir);
+    if (BeamLen < 1.0)
+        return;
+
+    BeamDir = BeamDir / BeamLen;
+
+    for (P = Level.PawnList; P != None; P = P.NextPawn)
+    {
+        // Skip shooter, direct victim, dead/spectating pawns, and bots if desired
+        if (P == None || P == Instigator || P == DirectHit || P.Health <= 0)
+            continue;
+
+        if (!P.IsA('PlayerPawn'))
+            continue;
+
+        // Project pawn position onto the beam line segment
+        ToPawn = P.Location - BeamStart;
+        Proj = ToPawn dot BeamDir;
+
+        // Ignore pawns behind the muzzle or past the wall/hit point
+        if (Proj <= 0.0 || Proj >= BeamLen)
+            continue;
+
+        ClosestPt = BeamStart + BeamDir * Proj;
+        Dist = VSize(P.Location - ClosestPt);
+
+        if (Dist <= 256.0)
+        {
+            Spawn(class'tigNearMissNoise', P,, ClosestPt, rotator(BeamDir));
+        }
+    }
+}
+
 //=============================================================================
 // Main Hit Handler
 //=============================================================================
@@ -261,6 +271,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
     StartTrace = Owner.Location + CalcDrawOffset() + (FireOffset.X + 20) * X + FireOffset.Y * Y + FireOffset.Z * Z;
+    CheckNearMiss(StartTrace, HitLocation, Other);
     HitAngle = X Dot HitNormal;
 
     // Early exit: pain-zone self-immolation
@@ -286,6 +297,8 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     if (Victim != None)
     {
 
+        //:: GIBS MOAR GIBSSS 
+        SpawnGibLine(Victim, HitLocation, X, 8);
 
         MyRingFx = Spawn(class'tigFXring',,, HitLocation + HitNormal * 2, rotator(HitNormal));
 
@@ -361,6 +374,48 @@ function BecomePickup()
     Super.BecomePickup();
     Mesh = PickupViewMesh;
 }
+
+
+
+// :; MOAR CHUNKS PLZ :::
+
+function SpawnGibLine(Pawn Victim, vector HitLocation, vector BeamDir, int NumGibs)
+{
+    local Carcass C;
+    local vector Dir;
+    local int Count;
+
+    if (Victim == None)
+        return;
+
+    Dir = Normal(BeamDir);
+
+    // Spawn the victim's own gibbed carcass (auto-matches Cow, Male, Female, Xan, Warboss, etc.)
+    Victim.SpawnGibbedCarcass();
+
+    // Find the freshly spawned carcass/chunks right at the victim and launch them down the beam
+    Count = 0;
+    foreach RadiusActors(class'Carcass', C, 128.0, Victim.Location)
+    {
+        if (C == None)
+            continue;
+
+        // Ignore carcasses already flying fast from an earlier shot
+        if (VSize(C.Velocity) > 1500.0)
+            continue;
+
+        C.SetPhysics(PHYS_Falling);
+        C.Velocity = Dir * (2000.0 + FRand() * 400.0) + VRand() * 140.0;
+        C.RotationRate = RotRand(True);
+        C.bFixedRotationDir = True;
+        C.LifeSpan = 4.0 + FRand() * 2.0;
+
+        Count++;
+        if (Count >= NumGibs)
+            break;
+    }
+}
+
 
 defaultproperties
 {

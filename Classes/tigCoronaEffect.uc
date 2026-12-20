@@ -52,9 +52,9 @@ defaultproperties
 {
       NextCorona=None
       bCoronaLifeSpan=True
-      CoronaTimeCurve=1.000000
-      CoronaMinScale=0.330000
-      CoronaMaxScale=10.000000
+      CoronaTimeCurve=0.800000
+      CoronaMinScale=0.05000
+      CoronaMaxScale=2.000000
       CoronaFadeSpeed=4.000000
       CoronaFrame=0
       TeamSkins(0)=Texture'TeamInsta.Skins.bigbling0'
