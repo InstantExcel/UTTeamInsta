@@ -49,7 +49,7 @@ simulated event Tick(float DeltaTime)
 defaultproperties
 {
     DrawScale=4;
-    VisualFadeTime=1.500000
+    VisualFadeTime=2.500000
     bFadeScaleGlow=False
     bFadeDrawScale=False
     bFadeLight=False
@@ -66,7 +66,7 @@ defaultproperties
     AmbientSound=Sound'TeamInsta.Arghg.tigblipsloop_beefy'
 
 
-    SoundRadius=32
+    SoundRadius=90
     SoundVolume=120
     SoundPitch=64
     RemoteRole=ROLE_None
