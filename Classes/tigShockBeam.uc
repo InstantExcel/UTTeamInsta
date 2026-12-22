@@ -43,15 +43,15 @@ defaultproperties
       Rotation=(Roll=20000)
       DrawType=DT_Mesh
       Style=STY_Translucent
-      Texture=Texture'TeamInsta.Skins.beamskin4'
+      Texture=Texture'TeamInsta.Skins.bglowNew04'
       Mesh=LodMesh'Botpack.SShockbm'
-      TeamSkins(0)=Texture'TeamInsta.Skins.beamskin0'
-      TeamSkins(1)=Texture'TeamInsta.Skins.beamskin1'
-      TeamSkins(2)=Texture'TeamInsta.Skins.beamskin2'
-      TeamSkins(3)=Texture'TeamInsta.Skins.beamskin3'
-      TeamSkins(4)=Texture'TeamInsta.Skins.beamskin4'
+      TeamSkins(0)=Texture'TeamInsta.Skins.bglowNew00'
+      TeamSkins(1)=Texture'TeamInsta.Skins.bglowNew01'
+      TeamSkins(2)=Texture'TeamInsta.Skins.bglowNew02'
+      TeamSkins(3)=Texture'TeamInsta.Skins.bglowNew03'
+      TeamSkins(4)=Texture'TeamInsta.Skins.bglowNew04'
       MultiSkinSlot=0
-      DrawScale=0.440000
+      DrawScale=0.1440000
       bUnlit=True
       bParticles=True
       bFixedRotationDir=True
@@ -59,7 +59,7 @@ defaultproperties
       DesiredRotation=(Roll=20000)
       tigEffectSound=None
       AmbientSound=Sound'TeamInsta.Arghg.tigShockBeamLoop'
-      SoundRadius=32
+      SoundRadius=96
       SoundVolume=25
       SoundPitch=40
 }

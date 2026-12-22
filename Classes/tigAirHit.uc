@@ -15,7 +15,7 @@ defaultproperties
       LifeSpan=1.500000
       DrawType=DT_Mesh
       Mesh=LodMesh'TeamInsta.jtglobu'
-      DrawScale=20.000000
+      DrawScale=5.000000
       bUnlit=True
       MultiSkins(0)=Texture'TeamInsta.Skins.glbskn_0'
       MultiSkins(1)=Texture'TeamInsta.Skins.glbskn_0'

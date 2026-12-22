@@ -30,6 +30,15 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=bigbling2 FILE=Textures\bigbling2.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=bigbling3 FILE=Textures\bigbling3.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=bigbling4 FILE=Textures\bigbling4.pcx GROUP=Skins 
+// :: BLurry GLOW ::: 
+#exec TEXTURE IMPORT NAME=bglowNew00 FILE=Textures\bglowNew00.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bglowNew01 FILE=Textures\bglowNew01.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bglowNew02 FILE=Textures\bglowNew02.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bglowNew03 FILE=Textures\bglowNew03.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=bglowNew04 FILE=Textures\bglowNew04.bmp GROUP=Skins 
+// :: Easter EGG ::  
+#exec TEXTURE IMPORT NAME=cat_potential_fail FILE=Textures\cat_potential_fail.bmp GROUP=XmasEgg 
+
 
 // :: Hit EFFECT!!! ::  
 #exec TEXTURE IMPORT NAME=tigHitOverlayBig FILE=Textures\tigHitOverlayBig.bmp GROUP=Skins 
@@ -219,6 +228,7 @@ class tigAssets extends Object abstract;
 
 
 // --- Sounds ---
+#exec AUDIO IMPORT FILE="Sounds\tigMinHit.wav" NAME="tigMinHit" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\BigSplosm.wav" NAME="BigSplosm" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\TigShootFx.wav" NAME="TigShootFx" GROUP="Arghg"
 #exec AUDIO IMPORT FILE="Sounds\TeamFFHit.wav" NAME="TeamFFHit" GROUP="Arghg"

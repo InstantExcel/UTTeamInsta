@@ -82,7 +82,7 @@ defaultproperties
     MaxCarcassArcsPerPulse=2
     Physics=PHYS_Projectile
     RemoteRole=ROLE_SimulatedProxy
-    LifeSpan=1.000000
+    LifeSpan=0.2500000
     DrawType=DT_Mesh
     Style=STY_Translucent
     bUnlit=True
@@ -94,7 +94,7 @@ defaultproperties
     TeamSkins(2)=Texture'TeamInsta.Skins.beambolt_02'
     TeamSkins(3)=Texture'TeamInsta.Skins.beambolt_03'
     TeamSkins(4)=Texture'TeamInsta.Skins.beambolt_04'
-    DrawScale=1
+    DrawScale=0.25
     ScaleGlow=1.500000
     tigEffectSound=None
     AmbientSound=None
