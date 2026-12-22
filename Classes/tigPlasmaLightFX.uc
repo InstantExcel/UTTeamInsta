@@ -173,7 +173,7 @@ function BuildRandomBranch(vector StartPt, vector Dir, float SegLen, int Depth)
             {
                 Corona.DrawScale *= 0.4;
                 Corona.SetTeam(MyTeam);
-                Corona.PlaySound(Sound'TeamInsta.Arghg.tigMinHit', SLOT_None, 1.5, False, 1024.0, 1.0);
+                //Corona.PlaySound(Sound'TeamInsta.Arghg.tigMinHit', SLOT_None, 1.5, False, 1024.0, 1.0);
             }
 
             return;
@@ -272,7 +272,7 @@ defaultproperties
     MaxSplits=3
     MaxDepth=8
     LifeSpan=0.800000
-    tigEffectSound=Sound'TeamInsta.Arghg.tigRailgunFire'
+    
     AmbientSound=None
     SoundVolume=90
 }

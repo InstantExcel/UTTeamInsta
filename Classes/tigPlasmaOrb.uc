@@ -19,6 +19,8 @@ simulated function PostBeginPlay()
 
     // Start firing lightning pulses on a timer
     SetTimer(PulseInterval, True);
+
+    
 }
 
 function InitOrb(vector VictimVelocity, vector BeamDir, byte KillerTeam)
@@ -99,4 +101,5 @@ defaultproperties
     tigEffectSound=None
     AmbientSound=None
     SoundVolume=0
+    
 }

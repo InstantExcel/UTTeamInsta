@@ -352,7 +352,10 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         //:: GIBS MOAR GIBSSS 
         SpawnGibLine(Victim, HitLocation, X, 8);
 
-        // :: Lightning stuff ::
+
+        // :: Sound stuff ::
+        Spawn(class'tigOneShotSound',,, Location);
+
 
         // :: Spawn Ball ligthning ::
         Orb = Spawn(class'tigPlasmaOrb',,, Victim.Location, Victim.Rotation);
