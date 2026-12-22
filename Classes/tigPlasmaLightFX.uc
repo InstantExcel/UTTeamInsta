@@ -132,15 +132,16 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
         if (Blob != None)
             Blob.SetTeam(MyTeam);
     }
-
+    /*
     // 10% chance to play tigEffectSound on the segment so it isn't cut off when this actor dies
     if (FRand() < 0.10 && tigEffectSound != None)
     {
         RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
         if (Seg != None)
             Seg.PlaySound(tigEffectSound, SLOT_None, 2.0, False, 1600.0, RawPitch / 64.0);
-        Log("FX=" @ self @ "Sound Pitch: [" @ RawPitch @ "]");
+        //Log("FX=" @ self @ "Sound Pitch: [" @ RawPitch @ "]");
     }
+    */
 }
 
 // Mode A recursive builder
@@ -271,7 +272,7 @@ defaultproperties
     MaxSplits=3
     MaxDepth=8
     LifeSpan=0.800000
-    tigEffectSound=Sound'TeamInsta.Arghg.tigSmallLightHit'
+    tigEffectSound=Sound'TeamInsta.Arghg.tigRailgunFire'
     AmbientSound=None
     SoundVolume=90
 }

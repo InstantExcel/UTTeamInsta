@@ -51,7 +51,7 @@ defaultproperties
       TeamSkins(3)=Texture'TeamInsta.Skins.bglowNew03'
       TeamSkins(4)=Texture'TeamInsta.Skins.bglowNew04'
       MultiSkinSlot=0
-      DrawScale=0.1440000
+      DrawScale=0.3440000
       bUnlit=True
       bParticles=True
       bFixedRotationDir=True
@@ -59,7 +59,7 @@ defaultproperties
       DesiredRotation=(Roll=20000)
       tigEffectSound=None
       AmbientSound=Sound'TeamInsta.Arghg.tigShockBeamLoop'
-      SoundRadius=96
+      SoundRadius=256
       SoundVolume=25
       SoundPitch=40
 }
