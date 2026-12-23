@@ -42,7 +42,7 @@ simulated event Tick(float DeltaTime)
     // Audio fade: 100% -> 0% over full 2.0 second lifespan
     AudAlpha = FClamp(LifeSpan / default.LifeSpan, 0.0, 1.0);
     SoundVolume = byte(float(default.SoundVolume) * AudAlpha);
-    SoundPitch= byte(float(default.initialSoundPitch) - ( default.initialSoundPitch * AudAlpha *0.25));
+    SoundPitch= byte(float(default.initialSoundPitch) + ( default.initialSoundPitch * AudAlpha *0.25));
     
 }
 
@@ -67,7 +67,7 @@ defaultproperties
 
 
     SoundRadius=90
-    SoundVolume=120
+    SoundVolume=25
     SoundPitch=64
     RemoteRole=ROLE_None
     AnimSequence=SpinMEee

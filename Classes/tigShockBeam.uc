@@ -59,7 +59,7 @@ defaultproperties
       DesiredRotation=(Roll=20000)
       tigEffectSound=None
       AmbientSound=Sound'TeamInsta.Arghg.tigShockBeamLoop'
-      SoundRadius=256
+      SoundRadius=512
       SoundVolume=25
       SoundPitch=40
 }

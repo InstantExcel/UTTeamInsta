@@ -24,7 +24,7 @@ var tigEffect AirHitFX;
 simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
-    MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
+    
 }
 
 simulated function UpdateTeamSkins()
@@ -35,7 +35,6 @@ simulated function UpdateTeamSkins()
     if (NewTeam != MyTeam)
     {
         MyTeam = NewTeam;
-        MultiSkins[0] = Texture'TeamInsta.Skins.GunSknOctMetal';
         MultiSkins[1] = WeaponSkins[MyTeam];
         MultiSkins[2] = WeaponSkins[MyTeam];
     }
@@ -319,6 +318,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local byte OtherTeam;
     local float HitAngle;
     local tigPlasmaOrb Orb;
+    local tigOneShotSound bigSound;
 
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
@@ -353,8 +353,6 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         SpawnGibLine(Victim, HitLocation, X, 8);
 
 
-        // :: Sound stuff ::
-        Spawn(class'tigOneShotSound',,, Location);
 
 
         // :: Spawn Ball ligthning ::
@@ -363,6 +361,16 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
             Orb.InitOrb(Victim.Velocity, X, MyTeam);
 
         MyRingFx = Spawn(class'tigFXring',,, HitLocation + HitNormal * 2, rotator(HitNormal));
+
+                // :: Sound stuff ::
+        // :: Sound stuff ::
+        bigSound = Spawn(class'tigOneShotSound',,, Victim.Location, Victim.Rotation);
+        if (bigSound != None)
+        {
+            bigSound.PlaySound(Sound'TeamInsta.Arghg.tigRailgunFire', SLOT_None, 4.0, True, 3000.0, 1.0);
+            bigSound.SetTeam(MyTeam);
+        }
+
 
         if (MyRingFx != None)
             MyRingFx.SetTeam(MyTeam);
@@ -518,13 +526,13 @@ defaultproperties
       WeaponSkins(2)=Texture'TeamInsta.Skins.octgun_glass_n02'
       WeaponSkins(3)=Texture'TeamInsta.Skins.octgun_glass_n03'
       WeaponSkins(4)=Texture'TeamInsta.Skins.octgun_glass_n04'
-      MultiSkins(0)=Texture'TeamInsta.Skins.GunSknOctMetal'
+      MultiSkins(0)=Texture'TeamInsta.Skins.GunSknDecMetal'
       MultiSkins(1)=Texture'TeamInsta.Skins.octgun_glass_n04'
       MultiSkins(2)=Texture'TeamInsta.Skins.octgun_glass_n04'
       MyTeam=4
-      Mesh=LodMesh'TeamInsta.TIGnPlayerNew'
+      Mesh=LodMesh'TeamInsta.TIGnPlayerNewDec'
       WeaponFireOffset=(X=0,Y=0,Z=5)
-      PlayerViewMesh=LodMesh'TeamInsta.jrmgunOctfst'
+      PlayerViewMesh=LodMesh'TeamInsta.TIGnPlayerNewDec'
       PlayerViewOffset=(X=2,Y=-7,Z=-10)
       PlayerViewScale=0.5
       PickupViewMesh=LodMesh'TeamInsta.jrmgunOctthd'

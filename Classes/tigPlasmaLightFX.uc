@@ -28,6 +28,7 @@ function InitLightning(byte KillerTeam, optional vector InitialDir)
 
     SetTeam(KillerTeam);
     SplitsUsed = 0;
+    SpawnInwardSparks();
 
     if (VSize(InitialDir) < 0.01)
     {
@@ -51,6 +52,7 @@ function InitLightningToTarget(byte KillerTeam, vector TargetLocation)
 
     SetTeam(KillerTeam);
     SplitsUsed = 0;
+    SpawnInwardSparks();
 
     ToTarget = TargetLocation - Location;
     Dist = VSize(ToTarget);
@@ -254,6 +256,26 @@ function BuildTargetedBranch(vector StartPt, vector TargetPt, float StepLen, int
     }
 
     BuildTargetedBranch(EndPt, TargetPt, StepLen, Depth + 1);
+}
+
+
+function SpawnInwardSparks()
+{
+    local int i, SparkCount;
+    local tigSparkSmall Spark;
+    local vector SpawnLoc;
+
+    SparkCount = 20 + Rand(11); // 20 to 30 inclusive
+    for (i = 0; i < SparkCount; i++)
+    {
+        SpawnLoc = Location + (VRand() * (16.0 + FRand() * 32.0));
+        Spark = Spawn(class'tigSparkSmall',,, SpawnLoc, rotator(Location - SpawnLoc));
+        if (Spark != None)
+        {
+            Spark.SetTeam(MyTeam);
+            Spark.InitPull(Location);
+        }
+    }
 }
 
 defaultproperties

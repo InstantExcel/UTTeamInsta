@@ -50,6 +50,7 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=octgun_glass_n03 FILE=Textures\octgun_glass_n03.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=octgun_glass_n04 FILE=Textures\octgun_glass_n05.pcx GROUP=Skins 
 #exec TEXTURE IMPORT NAME=GunSknOctMetal FILE=Textures\GunSknOctMetal.bmp GROUP=Skins 
+#exec TEXTURE IMPORT NAME=GunSknDecMetal FILE=Textures\GunSknDecMetal.bmp GROUP=Skins 
 
 #exec TEXTURE IMPORT NAME=gnskn2 FILE=Textures\gnskn2.bmp GROUP=Skins 
 #exec TEXTURE IMPORT NAME=gnskn2t_0 FILE=Textures\gnskn2t_0.bmp GROUP=Skins 
@@ -85,6 +86,14 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=tgsmlBlob02 FILE=Textures\tgsmlBlob02.BMP GROUP=Effect FLAGS=2
 #exec TEXTURE IMPORT NAME=tgsmlBlob03 FILE=Textures\tgsmlBlob03.BMP GROUP=Effect FLAGS=2
 #exec TEXTURE IMPORT NAME=tgsmlBlob04 FILE=Textures\tgsmlBlob04.BMP GROUP=Effect FLAGS=2
+
+// :: Sparks for black-hole effect... ???  ::: 
+
+#exec TEXTURE IMPORT NAME=smTigSpark00 FILE=Textures\smTigSpark00.BMP GROUP=Effect 
+#exec TEXTURE IMPORT NAME=smTigSpark01 FILE=Textures\smTigSpark01.BMP GROUP=Effect 
+#exec TEXTURE IMPORT NAME=smTigSpark02 FILE=Textures\smTigSpark02.BMP GROUP=Effect 
+#exec TEXTURE IMPORT NAME=smTigSpark03 FILE=Textures\smTigSpark03.BMP GROUP=Effect 
+#exec TEXTURE IMPORT NAME=smTigSpark04 FILE=Textures\smTigSpark04.BMP GROUP=Effect 
 
 
 
@@ -128,6 +137,29 @@ class tigAssets extends Object abstract;
 #exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=1 TEXTURE=GunSixSkin2
 #exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=2 TEXTURE=GunSixSkin3
 #exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNew NUM=3 TEXTURE=GunSixSkin3
+
+// :: FIXED V 3  - cool flame effect December 2026 ::: 
+
+
+#exec MESH IMPORT MESH=TIGnPlayerNewDec ANIVFILE=Models\GunSixPlayerDecNew_a.3d DATAFILE=Models\GunSixPlayerDecNew_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=TIGnPlayerNewDec X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=All STARTFRAME=0 NUMFRAMES=101
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=Select STARTFRAME=15 NUMFRAMES=20 RATE=30 GROUP=Select
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=Still STARTFRAME=50 NUMFRAMES=28
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=Down STARTFRAME=0 NUMFRAMES=16 RATE=27
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=Still2 STARTFRAME=80 NUMFRAMES=20 RATE= 10
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=Fire1 STARTFRAME=30 NUMFRAMES=9 RATE=22
+#exec MESH SEQUENCE MESH=TIGnPlayerNewDec SEQ=Fire2 STARTFRAME=40 NUMFRAMES=9 RATE=24
+
+#exec MESHMAP NEW MESHMAP=TIGnPlayerNewDec MESH=TIGnPlayerNewDec
+#exec MESHMAP SCALE MESHMAP=TIGnPlayerNewDec X=0.1 Y=0.1 Z=0.2
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNewDec NUM=0 TEXTURE=GunSixSkin1
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNewDec NUM=1 TEXTURE=GunSixSkin2
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNewDec NUM=2 TEXTURE=GunSixSkin3
+#exec MESHMAP SETTEXTURE MESHMAP=TIGnPlayerNewDec NUM=3 TEXTURE=GunSixSkin3
+
+
 
 // --- Meshes: Effects & Projectiles ---
 #exec MESH IMPORT MESH=TigBeamLong ANIVFILE=Models\LongBeam_a.3d DATAFILE=Models\LongBeam_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0
