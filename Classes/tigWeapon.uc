@@ -97,16 +97,14 @@ function TraceFire( float Accuracy )
     Other = PawnOwner.TraceShot(HitLocation, HitNormal, EndTrace, StartTrace);
     ProcessTraceHit(Other, HitLocation, HitNormal, X, Y, Z);
 }
+
 //=============================================================================
 // Helpers
 //=============================================================================
 function bool TryPainZoneSelfImmolate(Pawn Killer)
 {
     local ZoneInfo KillerZone;
-    local tigEffect MySplod;
-    local rotator RandRot;
-    local vector SplodPos;
-    local int j;
+    local tigSpiralStormFX StormFX;
 
     if (Killer == None || Killer.Region.Zone == None)
         return False;
@@ -118,26 +116,9 @@ function bool TryPainZoneSelfImmolate(Pawn Killer)
     if (Vector(Killer.ViewRotation).Z >= -0.3)
         return False;
 
-    MySplod = Spawn(class'TigSplodBlob', Killer,, Killer.Location, Killer.Rotation);
-    if (MySplod != None)
-        MySplod.SetTeam(MyTeam);
-
-    for (j = 0; j < 3 + Rand(2); j++)
-    {
-        RandRot.Yaw = Rand(65536);
-        RandRot.Pitch = 0;
-        RandRot.Roll = 0;
-
-        SplodPos = Killer.Location + Vector(RandRot) * 256.0;
-        SplodPos.Z = Killer.Location.Z;
-
-        MySplod = Spawn(class'TigSplodBlob', Killer,, SplodPos, Killer.Rotation);
-        if (MySplod != None)
-        {
-            MySplod.DrawScale *= 4.5;
-            MySplod.SetTeam(MyTeam);
-        }
-    }
+    StormFX = Spawn(class'tigSpiralStormFX', Killer,, Killer.Location, Killer.Rotation);
+    if (StormFX != None)
+        StormFX.InitSpiral(MyTeam);
 
     Killer.SetPhysics(PHYS_Falling);
     Killer.Velocity = vect(0,0,1500);
@@ -148,7 +129,6 @@ function bool TryPainZoneSelfImmolate(Pawn Killer)
     Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
     return True;
 }
-
 
 function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vector X, float HitAngle)
 {
