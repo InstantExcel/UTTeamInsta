@@ -15,6 +15,7 @@ var int MaxSteps;            // Total segments in the spiral column
 var int CurrentStep;
 var float CurrentAngle;
 var vector OriginLoc;
+var tigWallBlob blob ;
 var vector LastTipLoc;
 
 simulated function PostBeginPlay()
@@ -103,6 +104,8 @@ function Timer()
         }
     }
 
+
+
     // 1. Reach out from the tip to the nearest living Pawn within ArcRadius
     BestDist = ArcRadius;
     ClosestPawn = None;
@@ -146,6 +149,14 @@ function Timer()
     }
 
     LastTipLoc = NextTip;
+
+        // Occasional little wall blobs along the spiral
+    if (FRand() < 0.35)
+    {
+        Blob = Spawn(class'tigWallBlob',,, NextTip + (VRand() * 12.0), RotRand());
+        if (Blob != None)
+            Blob.SetTeam(MyTeam);
+    }
 }
 
 defaultproperties

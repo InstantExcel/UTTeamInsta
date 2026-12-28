@@ -41,6 +41,10 @@ function PostBeginPlay()
         Spawn(Class'tigNotifyHUD');
         Spawn(Class'tigNotifyVoice');
     }
+
+    // ::  Mutator Settings.. 
+    class'tigSettings'.static.StaticSaveConfig();
+
 }
 
 function MutatorTakeDamage( out int ActualDamage, Pawn Victim, Pawn InstigatedBy, out vector HitLocation, out Vector Momentum, name DamageType )

@@ -21,10 +21,18 @@ var tigNoGoreKillParticle ShadowMeshPtl;
 var tigEffect SplodBlobFx;
 var tigEffect AirHitFX;
 
+
+var texture CrosshairFrames[6];
+var float CrosshairFrame;      // Current frame (0.0 = locked, 5.0 = unlocked)
+var float LastCrosshairTime;   // Used to compute DeltaTime in PostRender
+var float CrosshairAnimSpeed;  // Frames per second
+
+
 simulated function PostBeginPlay()
 {
     Super.PostBeginPlay();
     
+    log ("aaa " @ class'tigSettings'.default.bFullBlast)  ;
 }
 
 simulated function UpdateTeamSkins()
@@ -127,6 +135,12 @@ function bool TryPainZoneSelfImmolate(Pawn Killer)
     Killer.SpawnGibbedCarcass();
     Killer.SpawnGibbedCarcass();
     Killer.PlaySound(BigSplodSound, SLOT_None, 4.0,, 1200.0);
+    // Point camera straight down into the spiral
+    Killer.ViewRotation.Pitch = -16384;
+    if (PlayerPawn(Killer) != None)
+        PlayerPawn(Killer).ClientSetRotation(Killer.ViewRotation);
+
+
     return True;
 }
 
@@ -170,8 +184,13 @@ function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vecto
     if (WallFx != None)
         WallFx.SetTeam(MyTeam);
 
-    // 4. Dendritic lightning burst erupting outward from the BSP surface
-    SpawnBSPLightningArc(SpawnLoc, HitNormal, MyTeam);
+    // Wall / BSP hit lightning (only in Full Blast mode)
+    if (class'tigSettings'.default.bFullBlast)
+    {
+        // 4. Dendritic lightning burst erupting outward from the BSP surface
+        SpawnBSPLightningArc(SpawnLoc, HitNormal, MyTeam);
+    }
+
 
 }
 
@@ -317,6 +336,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     }
     else if (!Other.bIsPawn)
     {
+
         SpawnWallHitFX(Killer, HitLocation, HitNormal, X, HitAngle);
     }
 
@@ -499,6 +519,69 @@ function SpawnKillLightningBurst(vector Origin, byte TeamNum)
     }
 }
 
+simulated function PostRender(Canvas C)
+{
+    local float XScale, Size, DeltaTime;
+    local vector StartTrace, EndTrace, HitLoc, HitNorm;
+    local Actor HitActor;
+    local bool bOverTarget;
+    local Pawn P, OwnerPawn;
+    local int FrameIdx;
+    local texture DrawTex;
+
+    Super.PostRender(C);
+
+    // Compute elapsed time since last frame
+    if (LastCrosshairTime <= 0.0 || Level.TimeSeconds < LastCrosshairTime)
+        DeltaTime = 0.016;
+    else
+        DeltaTime = FClamp(Level.TimeSeconds - LastCrosshairTime, 0.0, 0.1);
+    LastCrosshairTime = Level.TimeSeconds;
+
+    OwnerPawn = Pawn(Owner);
+    if (OwnerPawn != None)
+    {
+        StartTrace = OwnerPawn.Location ;
+        EndTrace   = StartTrace + vector(OwnerPawn.ViewRotation) * 10000.0;
+        HitActor   = OwnerPawn.Trace(HitLoc, HitNorm, EndTrace, StartTrace, True);
+
+        P = Pawn(HitActor);
+        if (P != None && P != OwnerPawn && P.Health > 0)
+        {
+            if (OwnerPawn.PlayerReplicationInfo == None ||
+                P.PlayerReplicationInfo == None ||
+                P.PlayerReplicationInfo.Team != OwnerPawn.PlayerReplicationInfo.Team)
+            {
+                bOverTarget = True;
+            }
+        }
+    }
+
+    // Animate toward 0 (locked) when over target, or toward 5 (unlocked) when not
+    if (bOverTarget)
+        CrosshairFrame = FMax(0.0, CrosshairFrame - (CrosshairAnimSpeed * DeltaTime));
+    else
+        CrosshairFrame = FMin(5.0, CrosshairFrame + (CrosshairAnimSpeed * DeltaTime));
+
+    FrameIdx = Clamp(int(CrosshairFrame + 0.5), 0, 5);
+    DrawTex = CrosshairFrames[FrameIdx];
+    if (DrawTex == None)
+        return;
+
+    XScale = FMax(1.0, C.ClipX / 640.0);
+    Size   = 32.0 * XScale;
+
+    C.Style = ERenderStyle.STY_Masked;
+    C.bNoSmooth = True;
+    C.DrawColor.R = 255;
+    C.DrawColor.G = 255;
+    C.DrawColor.B = 255;
+    C.SetPos((C.ClipX - Size) * 0.5, (C.ClipY - Size) * 0.5);
+    C.DrawTile(DrawTex, Size, Size, 0, 0, DrawTex.USize, DrawTex.VSize);
+    C.Style = ERenderStyle.STY_Normal;
+}
+
+
 defaultproperties
 {
       WeaponSkins(0)=Texture'TeamInsta.Skins.octgun_glass_n00'
@@ -528,4 +611,12 @@ defaultproperties
       tigMedHit=Sound'TeamInsta.Arghg.tigMedHit'
       tigSmallHit=Sound'TeamInsta.Arghg.tigSmallHit'
       tigRicochet=Sound'TeamInsta.Arghg.tigRicochet'
+      CrosshairFrames(0)=Texture'TeamInsta.Skins.tigCrosshair00'
+      CrosshairFrames(1)=Texture'TeamInsta.Skins.tigCrosshair01'
+      CrosshairFrames(2)=Texture'TeamInsta.Skins.tigCrosshair02'
+      CrosshairFrames(3)=Texture'TeamInsta.Skins.tigCrosshair03'
+      CrosshairFrames(4)=Texture'TeamInsta.Skins.tigCrosshair04'
+      CrosshairFrames(5)=Texture'TeamInsta.Skins.tigCrosshair05'
+      CrosshairFrame=5.000000
+      CrosshairAnimSpeed=96.000000
 }

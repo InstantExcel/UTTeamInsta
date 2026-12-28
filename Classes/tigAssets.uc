@@ -95,6 +95,15 @@ class tigAssets extends Object abstract;
 #exec TEXTURE IMPORT NAME=smTigSpark03 FILE=Textures\smTigSpark03.BMP GROUP=Effect 
 #exec TEXTURE IMPORT NAME=smTigSpark04 FILE=Textures\smTigSpark04.BMP GROUP=Effect 
 
+// :: UI / Crosshair :: 
+
+#exec TEXTURE IMPORT NAME=tigCrosshair FILE=Textures\tigCrosshair.bmp GROUP=Skins MIPS=OFF FLAGS=2
+#exec TEXTURE IMPORT NAME=tigCrosshair00 FILE=Textures\tigCrosshair00.bmp GROUP=Skins MIPS=OFF FLAGS=2
+#exec TEXTURE IMPORT NAME=tigCrosshair01 FILE=Textures\tigCrosshair01.bmp GROUP=Skins MIPS=OFF FLAGS=2
+#exec TEXTURE IMPORT NAME=tigCrosshair02 FILE=Textures\tigCrosshair02.bmp GROUP=Skins MIPS=OFF FLAGS=2
+#exec TEXTURE IMPORT NAME=tigCrosshair03 FILE=Textures\tigCrosshair03.bmp GROUP=Skins MIPS=OFF FLAGS=2
+#exec TEXTURE IMPORT NAME=tigCrosshair04 FILE=Textures\tigCrosshair04.bmp GROUP=Skins MIPS=OFF FLAGS=2
+#exec TEXTURE IMPORT NAME=tigCrosshair05 FILE=Textures\tigCrosshair05.bmp GROUP=Skins MIPS=OFF FLAGS=2
 
 
 // --- Meshes: Weapon ---
