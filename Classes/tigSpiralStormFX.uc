@@ -39,7 +39,7 @@ function InitSpiral(byte KillerTeam)
 function SpawnRisingOrbs()
 {
     local int i, OrbCount;
-    local tigPlasmaOrb Orb;
+    local tigAirGlowBall Orb;
     local vector SpawnLoc, Vel;
 
     OrbCount = 20 + Rand(11); // 20 to 30 orbs
@@ -48,7 +48,7 @@ function SpawnRisingOrbs()
         SpawnLoc = OriginLoc + (VRand() * 48.0);
         SpawnLoc.Z = OriginLoc.Z + (FRand() * 32.0);
 
-        Orb = Spawn(class'tigPlasmaOrb',,, SpawnLoc, RotRand());
+        Orb = Spawn(class'tigAirGlowBall',,, SpawnLoc, RotRand());
         if (Orb != None)
         {
             Orb.SetTeam(MyTeam);
@@ -60,7 +60,7 @@ function SpawnRisingOrbs()
             Vel.Z = 220.0 + FRand() * 260.0;
             Orb.Velocity = Vel;
 
-            // Let them float for longer than the default 0.25s hit orb
+            // Let them float for longer than the default lifetime
             Orb.LifeSpan = 2.0 + FRand() * 1.5;
             Orb.DrawScale = 0.25 + FRand() * 0.25;
         }

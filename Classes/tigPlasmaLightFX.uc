@@ -115,7 +115,6 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
 {
     local tigPlasmaSegment Seg;
     local tigWallBlob Blob;
-    local float RawPitch;
 
     if (SegLen < 1.0)
         return;
@@ -134,16 +133,7 @@ function SpawnSegment(vector StartPt, vector Dir, float SegLen)
         if (Blob != None)
             Blob.SetTeam(MyTeam);
     }
-    /*
-    // 10% chance to play tigEffectSound on the segment so it isn't cut off when this actor dies
-    if (FRand() < 0.10 && tigEffectSound != None)
-    {
-        RawPitch = 48.0 + (1.0 - FClamp(SegLen / InitialLength, 0.0, 1.0)) * 32.0;
-        if (Seg != None)
-            Seg.PlaySound(tigEffectSound, SLOT_None, 2.0, False, 1600.0, RawPitch / 64.0);
-        //Log("FX=" @ self @ "Sound Pitch: [" @ RawPitch @ "]");
-    }
-    */
+
 }
 
 // Mode A recursive builder

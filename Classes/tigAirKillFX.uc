@@ -13,7 +13,7 @@ var int ExtraWallBlobs;
 var float MaxSpreadDeg;
 var float SpawnRadius;
 
-function InitAirKill(Pawn Victim, byte KillerTeam)
+function InitAirKill(Pawn Victim, Pawn Killer , byte KillerTeam)
 {
     local tigEffect AirHitFX;
     local tigAirGlowBall Ball;
@@ -23,7 +23,16 @@ function InitAirKill(Pawn Victim, byte KillerTeam)
     local rotator VelRot, BlobRot;
     local int i, TotalBalls, TotalBlobs;
 
-    MyTeam = KillerTeam;
+    
+    MyTeam = 4;
+
+    if (Level.Game != None && Level.Game.bTeamGame
+    && Killer != None && Killer.PlayerReplicationInfo != None && Victim.PlayerReplicationInfo != None)
+    {
+        MyTeam = Killer.PlayerReplicationInfo.Team;
+    }
+
+    
 
     if (Victim == None)
     {

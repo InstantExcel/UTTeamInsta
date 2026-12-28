@@ -96,6 +96,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local bool bIsBonusKill;
     local string debugBonusText;
 
+    local tigSpiralStormFX StormFX; // :: For Death from Below or WeaselMaxxing !!  
+
     bIsBonusKill   = False;
     MyBonusNumber  = 255;
     debugBonusText = "None";
@@ -149,7 +151,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         {
             AirFX = Spawn(class'tigAirKillFX',,, VictimLocation, VictimRotation);
             if ( AirFX != None )
-                AirFX.InitAirKill(Victim, MyTeam);
+                AirFX.InitAirKill(Victim,Killer, MyTeam);
         }
 
         // -----------------------------------------------------------------
@@ -273,6 +275,20 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             }
         }
 
+
+
+        // :: EXTRA FXX :: :
+
+        if( bIsBonusKill  && (  MyBonusNumber ==5 || MyBonusNumber==6 ))
+             {
+                StormFX = Spawn(class'tigSpiralStormFX', Killer,, VictimLocation, VictimRotation);
+                if (StormFX != None)
+                StormFX.InitSpiral(MyTeam);
+
+             }
+
+
+
         // -----------------------------------------------------------------
         // Bonus Notifications
         // -----------------------------------------------------------------
@@ -313,6 +329,12 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             @ "SS="    $ int(SideSpeed)
             @ "Bonus=" $ debugBonusText
         );
+
+       
+
+
+
+ 
     }
 
     Super.ScoreKill(Killer, Victim);

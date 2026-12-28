@@ -26,6 +26,8 @@ var texture CrosshairFrames[6];
 var float CrosshairFrame;      // Current frame (0.0 = locked, 5.0 = unlocked)
 var float LastCrosshairTime;   // Used to compute DeltaTime in PostRender
 var float CrosshairAnimSpeed;  // Frames per second
+var int UTDefaultCrosshairIndex;
+var bool bHasSavedCrosshair;
 
 
 simulated function PostBeginPlay()
@@ -47,6 +49,58 @@ simulated function UpdateTeamSkins()
         MultiSkins[2] = WeaponSkins[MyTeam];
     }
 }
+
+simulated function HideHUDCrosshair()
+{
+    local PlayerPawn PP;
+
+    if (!class'tigSettings'.default.bHideDefaultCrosshair)
+        return;
+
+    PP = PlayerPawn(Owner);
+    if (PP != None && PP.myHUD != None && !bHasSavedCrosshair)
+    {
+        UTDefaultCrosshairIndex = PP.myHUD.Crosshair;
+        bHasSavedCrosshair = True;
+        PP.myHUD.Crosshair = 99; // Out of range so ChallengeHUD draws nothing
+    }
+}
+
+simulated function RestoreHUDCrosshair()
+{
+    local PlayerPawn PP;
+
+    if (!bHasSavedCrosshair)
+        return;
+
+    PP = PlayerPawn(Owner);
+    if (PP != None && PP.myHUD != None)
+        PP.myHUD.Crosshair = UTDefaultCrosshairIndex;
+
+    bHasSavedCrosshair = False;
+}
+
+function BringUp()
+{
+    Super.BringUp();
+    HideHUDCrosshair();
+}
+
+function bool PutDown()
+{
+    RestoreHUDCrosshair();
+    return Super.PutDown();
+}
+
+simulated function Destroyed()
+{
+    RestoreHUDCrosshair();
+    Super.Destroyed();
+}
+
+
+// :::::::::::::::::::::::::::::::::::::
+
 
 function GiveTo(Pawn Other)
 {
@@ -528,7 +582,26 @@ simulated function PostRender(Canvas C)
     local Pawn P, OwnerPawn;
     local int FrameIdx;
     local texture DrawTex;
+    local bool crosshair_animate_on_target;
+    local bool crosshair_userdefault_crosshair;
+    
+    crosshair_userdefault_crosshair=!class'tigSettings'.default.bHideDefaultCrosshair;
+    
+    crosshair_animate_on_target= class'tigSettings'.default.bAnimateCrosshair;
+   
+    // :: THEY DO WANT THE DEFAULT ONE:: :
+    if (!crosshair_userdefault_crosshair)
+    {
+        HideHUDCrosshair();
+    }
+    else if (crosshair_userdefault_crosshair)
+    {
+    // :: Don't Draw the fancy one... :p  
+        RestoreHUDCrosshair();
+       return;
+    }
 
+    
     Super.PostRender(C);
 
     // Compute elapsed time since last frame
@@ -564,7 +637,16 @@ simulated function PostRender(Canvas C)
         CrosshairFrame = FMin(5.0, CrosshairFrame + (CrosshairAnimSpeed * DeltaTime));
 
     FrameIdx = Clamp(int(CrosshairFrame + 0.5), 0, 5);
-    DrawTex = CrosshairFrames[FrameIdx];
+
+    if (crosshair_animate_on_target)
+    {
+        DrawTex = CrosshairFrames[FrameIdx];
+    }
+    else 
+    {
+        DrawTex = CrosshairFrames[5];
+    }
+    
     if (DrawTex == None)
         return;
 
