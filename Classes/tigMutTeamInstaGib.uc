@@ -85,7 +85,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 {
     local float Dist, HorizDist, VertDiff;
     local float KillerSpeed, VictimSpeed, VictimHorizSpeed;
-    local float VelAlign, ClosingSpeed, BehindDot, SideSpeed;
+    local float VelAlign, ClosingSpeed, BehindDot, SideSpeed,AimVsVelDot;
     local vector Delta, Dir, KVelDir, VVelDir, KX, KY, KZ;
     local vector VictimFeetLocation;
     local rotator UpRot;
@@ -95,6 +95,9 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     local byte MyTeam;
     local bool bIsBonusKill;
     local string debugBonusText;
+    local vector KVelXY, VVelXY;
+    local float VelAlignXY;
+    
 
     local tigSpiralStormFX StormFX; // :: For Death from Below or WeaselMaxxing !!  
 
@@ -126,6 +129,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         // -----------------------------------------------------------------
         GetAxes(KillerRotation, KX, KY, KZ);
 
+        
+
         Delta            = VictimLocation - KillerLocation;
         Dist             = VSize(Delta);
         Dir              = Normal(Delta); // Killer -> Victim
@@ -143,6 +148,14 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         ClosingSpeed     = (KillerVelocity - VictimVelocity) dot Dir;
         BehindDot        = Vector(VictimRotation) dot Dir;      // +1 = shooting victim in the back
         SideSpeed        = Abs(VictimVelocity dot KY);          // lateral speed across killer's view
+
+        AimVsVelDot      = KX dot KVelDir; // +1 = aiming forward, 0 = aiming 90 deg left/right, -1 = aiming backward
+
+
+        // :: Velocity Vector checks for 'point blank' . : :
+        KVelXY     = KillerVelocity; KVelXY.Z = 0.0;
+        VVelXY     = VictimVelocity; VVelXY.Z = 0.0;
+        VelAlignXY = Normal(KVelXY) dot Normal(VVelXY); // -1.0 = dead opposite in XY
 
         // -----------------------------------------------------------------
         // Mid-Air Kill FX (runs for any airborne victim)
@@ -165,15 +178,15 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             MyBonusNumber  = 2;
         }
         // -----------------------------------------------------------------
-        // 2. PointBlank (Bonus 1) — fast head-on collision in mid-air
-        //    VelAlign < -0.866 (~30 deg half-angle / 60 deg total cone)
+        // 2. PointBlank (Bonus 1) — fast head-on game of chicken in mid-air
+        //    XY movement within ~5 deg of opposite (cos(175) = -0.996)
         // -----------------------------------------------------------------
         else if ( VictimPhysics == PHYS_Falling
         &&        KillerPhysics == PHYS_Falling
-        &&        Dist < 384.0
-        &&        KillerSpeed > 300.0
-        &&        VictimSpeed > 300.0
-        &&        VelAlign < -0.866
+        &&        Dist < 256.0
+        &&        KillerSpeed > 800.0
+        &&        VictimSpeed > 800.0
+        &&        VelAlignXY < -0.996
         &&        ClosingSpeed > 0.0 )
         {
             Killer.PlayerReplicationInfo.Score += 2;
@@ -186,7 +199,9 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         //    VelAlign > 0.866 (~30 deg half-angle / 60 deg total cone)
         // -----------------------------------------------------------------
         else if ( VictimPhysics == PHYS_Falling
-        &&        KillerPhysics == PHYS_Falling
+        &&        KillerPhysics == PHYS_Falling  
+        &&        KillerSpeed > 800.0 ///:: Speed is FASTER than just dodge speed ::: 
+        &&        VictimSpeed > 800.0
         &&        Killer != Victim
         &&        Dist < 512.0
         &&        VelAlign > 0.866 )
@@ -245,8 +260,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         else if ( KillerPhysics == PHYS_Walking
         &&        VictimPhysics == PHYS_Walking
         &&        HorizDist < 150.0
-        &&        KillerSpeed < 4.0
-        &&        VictimSpeed < 25.0
+        &&        KillerSpeed < 90.0
+        &&        VictimSpeed < 90.0
         &&        Abs(VertDiff) < 128.0
         &&        BehindDot > 0.75 )
         {
@@ -273,6 +288,22 @@ function ScoreKill( Pawn Killer, Pawn Victim )
                 MyBigBlob.Instigator = Killer;
                 MyBigBlob.SetTeam(MyTeam);
             }
+        }
+
+        // -----------------------------------------------------------------
+        // 8. SideSwipe (Bonus 7) — close pass in opposite directions,
+        //    aiming 45-135 degrees left or right of travel heading
+        // -----------------------------------------------------------------
+        else if ( Dist < 512.0
+        &&        KillerSpeed > 100.0
+        &&        VictimSpeed > 100.0
+        &&        VelAlign < -0.5
+        &&        Abs(AimVsVelDot) <= 0.707 )
+        {
+            Killer.PlayerReplicationInfo.Score += 2;
+            debugBonusText = "SideSwipe";
+            bIsBonusKill   = True;
+            MyBonusNumber  = 7;
         }
 
 

@@ -266,7 +266,34 @@ class tigAssets extends Object abstract;
 #exec MESHMAP SETTEXTURE MESHMAP=PlasmaBall NUM=1 TEXTURE=glbskn_0
 
 
+// ::  Spinning Spirals ::
 
+// :: Big Spiral Effect 
+#exec MESH IMPORT MESH=spIRAL_bIG ANIVFILE=Models\tigbulkbeamspinOuter_a.3d DATAFILE=Models\tigbulkbeamspinOuter_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=spIRAL_bIG X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+
+#exec MESH SEQUENCE MESH=spIRAL_bIG SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+#exec MESH SEQUENCE MESH=spIRAL_bIG SEQ=SpinOut    STARTFRAME=1 NUMFRAMES=19 RATE=23
+#exec MESH SEQUENCE MESH=spIRAL_bIG SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
+
+#exec MESHMAP NEW MESHMAP=spIRAL_bIG MESH=spIRAL_bIG
+#exec MESHMAP SCALE MESHMAP=spIRAL_bIG X=0.1 Y=0.1 Z=0.2
+
+#exec MESHMAP SETTEXTURE MESHMAP=spIRAL_bIG NUM=0 TEXTURE=glbskn_0
+
+// :: Small Spiral Effect 
+
+#exec MESH IMPORT MESH=BeamFxSmall ANIVFILE=Models\tigbulkbeamspin_a.3d DATAFILE=Models\tigbulkbeamspin_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=BeamFxSmall X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=BeamFxSmall SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
+#exec MESH SEQUENCE MESH=BeamFxSmall SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+
+#exec MESHMAP NEW MESHMAP=BeamFxSmall MESH=BeamFxSmall
+#exec MESHMAP SCALE MESHMAP=BeamFxSmall X=0.1 Y=0.1 Z=0.2
+
+#exec MESHMAP SETTEXTURE MESHMAP=BeamFxSmall NUM=0 TEXTURE=glbskn_0
 
 // --- Sounds ---
 #exec AUDIO IMPORT FILE="Sounds\tigMinHit.wav" NAME="tigMinHit" GROUP="Arghg"

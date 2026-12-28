@@ -3,9 +3,9 @@
 // ============================================================================
 class tigBonusMessage extends LocalMessagePlus;
 
-var(Messages) localized string Strings[7];
-var(Messages) color Colors[7];
-var(Messages) Sound Sounds[7];
+var(Messages) localized string Strings[8];
+var(Messages) color Colors[8];
+var(Messages) Sound Sounds[8];
 
 static function float GetOffset(int Switch, float YL, float ClipY )
 {
@@ -62,6 +62,7 @@ defaultproperties
       Strings(4)="DEATH FROM ABOVE!!!"
       Strings(5)="WEASELMAXXING!!!"
       Strings(6)="DEATH FROM BELOW!!!"
+      Strings(7)="SIDESWIPE!!!"
       Colors(0)=(R=127,G=0,B=255,A=0)
       Colors(1)=(R=255,G=0,B=0,A=0)
       Colors(2)=(R=255,G=192,B=0,A=0)
@@ -69,6 +70,7 @@ defaultproperties
       Colors(4)=(R=150,G=127,B=55,A=0)
       Colors(5)=(R=150,G=127,B=55,A=0)
       Colors(6)=(R=2,G=255,B=100,A=10)
+      Colors(7)=(R=2,G=155,B=155,A=0)
       Sounds(0)=Sound'Botpack.CTF.CaptureSound'
       Sounds(1)=Sound'Botpack.CTF.CaptureSound'
       Sounds(2)=Sound'Botpack.CTF.CaptureSound'
@@ -76,6 +78,7 @@ defaultproperties
       Sounds(4)=Sound'Botpack.CTF.CaptureSound'
       Sounds(5)=Sound'Botpack.CTF.CaptureSound'
       Sounds(6)=Sound'Botpack.CTF.CaptureSound'
+      Sounds(7)=Sound'Botpack.CTF.CaptureSound'
       FontSize=1
       bIsSpecial=True
       bIsUnique=True
