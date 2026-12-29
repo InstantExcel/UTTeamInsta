@@ -31,11 +31,6 @@ simulated function Tick(float DeltaTime)
     Fatness = byte(Lerp(Frac, StartFatness, EndFatness));
 }
 
-simulated function float Lerp(float Alpha, float A, float B)
-{
-    return A + (B - A) * Alpha;
-}
-
 defaultproperties
 {
     StartFatness=64.000000

@@ -431,10 +431,10 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         //:: GIBS MOAR GIBSSS 
         SpawnGibLine(Victim, HitLocation, X, 8);
 
-        // :: Spinny Spiral 
+        // :: Spinny Spiral  :::: 
+        //::: Make it follow beam direction ::
+        VictimSpiral = Spawn(class'TigSpiralVictimHit',,, Victim.Location, rotator(X));
 
-        
-        VictimSpiral = Spawn(class'TigSpiralVictimHit',,, Victim.Location, rotator(-HitNormal));
         if (VictimSpiral != None)
         {
             VictimSpiral.SetTeam(MyTeam);
