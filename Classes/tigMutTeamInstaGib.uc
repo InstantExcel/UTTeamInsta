@@ -100,6 +100,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
     
 
     local tigSpiralStormFX StormFX; // :: For Death from Below or WeaselMaxxing !!  
+    local TigSpiralLarge SpiralL;
+    local TigSpiralSmall SpiralS;
 
     bIsBonusKill   = False;
     MyBonusNumber  = 255;
@@ -184,8 +186,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         else if ( VictimPhysics == PHYS_Falling
         &&        KillerPhysics == PHYS_Falling
         &&        Dist < 256.0
-        &&        KillerSpeed > 800.0
-        &&        VictimSpeed > 800.0
+        &&        KillerSpeed > 780.0
+        &&        VictimSpeed > 780.0
         &&        VelAlignXY < -0.996
         &&        ClosingSpeed > 0.0 )
         {
@@ -203,7 +205,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&        KillerSpeed > 800.0 ///:: Speed is FASTER than just dodge speed ::: 
         &&        VictimSpeed > 800.0
         &&        Killer != Victim
-        &&        Dist < 512.0
+        &&        Dist < 1024.0
         &&        VelAlign > 0.866 )
         {
             Killer.PlayerReplicationInfo.Score += 1;
@@ -233,8 +235,8 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         &&        VertDiff < -128.0
         &&        Dist < 1024.0
         &&        Dir.Z < -0.819
-        &&        VictimHorizSpeed < 50.0
-        &&        KillerVelocity.Z < -40.0 )
+        &&        VictimHorizSpeed < 450.0
+        &&        KillerVelocity.Z < -220.0 )
         {
             Killer.PlayerReplicationInfo.Score += 1;
             debugBonusText = "DeathAbove";
@@ -294,7 +296,10 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         // 8. SideSwipe (Bonus 7) — close pass in opposite directions,
         //    aiming 45-135 degrees left or right of travel heading
         // -----------------------------------------------------------------
-        else if ( Dist < 512.0
+        else if ( 
+        VictimPhysics == PHYS_Falling        
+        &&        KillerPhysics == PHYS_Falling      
+        &&        Dist < 512.0
         &&        KillerSpeed > 100.0
         &&        VictimSpeed > 100.0
         &&        VelAlign < -0.5
@@ -310,13 +315,32 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 
         // :: EXTRA FXX :: :
 
-        if( bIsBonusKill  && (  MyBonusNumber ==5 || MyBonusNumber==6 ))
-             {
-                StormFX = Spawn(class'tigSpiralStormFX', Killer,, VictimLocation, VictimRotation);
-                if (StormFX != None)
+        if (bIsBonusKill && (MyBonusNumber == 5 || MyBonusNumber == 6))
+        {
+            StormFX = Spawn(class'tigSpiralStormFX', Killer,, VictimLocation, VictimRotation);
+            if (StormFX != None)
                 StormFX.InitSpiral(MyTeam);
 
-             }
+            UpRot.Pitch = 16384; // Straight up
+            UpRot.Yaw   = Rand(65536);
+            UpRot.Roll  = 0;
+
+            SpiralL = Spawn(class'TigSpiralLarge', Killer,, VictimLocation, UpRot);
+            if (SpiralL != None)
+            {
+                SpiralL.DrawScale = 4.0 + FRand() * 2.0;
+                SpiralL.LifeSpan  = 2.0;
+                SpiralL.SetTeam(MyTeam);
+            }
+
+            SpiralS = Spawn(class'TigSpiralSmall', Killer,, VictimLocation, UpRot);
+            if (SpiralS != None)
+            {
+                SpiralS.DrawScale = 4.0 + FRand() * 2.0;
+                SpiralS.LifeSpan  = 2.0;
+                SpiralS.SetTeam(MyTeam);
+            }
+        }
 
 
 

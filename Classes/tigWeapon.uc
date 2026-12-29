@@ -167,6 +167,10 @@ function bool TryPainZoneSelfImmolate(Pawn Killer)
 {
     local ZoneInfo KillerZone;
     local tigSpiralStormFX StormFX;
+    local rotator UpRot;
+    local TigSpiralLarge SpiralL;
+    local TigSpiralSmall SpiralS;
+
 
     if (Killer == None || Killer.Region.Zone == None)
         return False;
@@ -194,6 +198,25 @@ function bool TryPainZoneSelfImmolate(Pawn Killer)
     if (PlayerPawn(Killer) != None)
         PlayerPawn(Killer).ClientSetRotation(Killer.ViewRotation);
 
+    UpRot.Pitch = 16384; // Straight up
+    UpRot.Yaw   = Rand(65536);
+    UpRot.Roll  = 0;
+
+    SpiralL = Spawn(class'TigSpiralLarge', Killer,, Killer.Location, UpRot);
+    if (SpiralL != None)
+    {
+        SpiralL.DrawScale = 4.0 + FRand() * 2.0;
+        SpiralL.LifeSpan  = 2.0;
+        SpiralL.SetTeam(MyTeam);
+    }
+
+    SpiralS = Spawn(class'TigSpiralSmall', Killer,, Killer.Location, UpRot);
+    if (SpiralS != None)
+    {
+        SpiralS.DrawScale = 10.0 + FRand() * 4.0;
+        SpiralS.LifeSpan  = 2.5;
+        SpiralS.SetTeam(MyTeam);
+    }
 
     return True;
 }
