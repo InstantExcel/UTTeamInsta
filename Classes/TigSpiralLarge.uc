@@ -3,6 +3,12 @@
 //=============================================================================
 class TigSpiralLarge expands tigEffect;
 
+simulated function PostBeginPlay()
+{
+    Super.PostBeginPlay();
+    PlayAnim('SpinOut', StartAnimRate);
+}
+
 defaultproperties
 {
     StartAnim='SpinOut'

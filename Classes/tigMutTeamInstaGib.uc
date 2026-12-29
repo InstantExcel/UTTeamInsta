@@ -317,7 +317,13 @@ function ScoreKill( Pawn Killer, Pawn Victim )
 
         if (bIsBonusKill && (MyBonusNumber == 5 || MyBonusNumber == 6))
         {
-            StormFX = Spawn(class'tigSpiralStormFX', Killer,, VictimLocation, VictimRotation);
+
+
+            VictimFeetLocation   = VictimLocation;
+            VictimFeetLocation.Z -= VictimHeight;
+
+
+            StormFX = Spawn(class'tigSpiralStormFX', Killer,, VictimFeetLocation, VictimRotation);
             if (StormFX != None)
                 StormFX.InitSpiral(MyTeam);
 
@@ -325,7 +331,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
             UpRot.Yaw   = Rand(65536);
             UpRot.Roll  = 0;
 
-            SpiralL = Spawn(class'TigSpiralLarge', Killer,, VictimLocation, UpRot);
+            SpiralL = Spawn(class'TigSpiralLarge', Killer,, VictimFeetLocation, UpRot);
             if (SpiralL != None)
             {
                 SpiralL.DrawScale = 4.0 + FRand() * 2.0;
@@ -333,7 +339,7 @@ function ScoreKill( Pawn Killer, Pawn Victim )
                 SpiralL.SetTeam(MyTeam);
             }
 
-            SpiralS = Spawn(class'TigSpiralSmall', Killer,, VictimLocation, UpRot);
+            SpiralS = Spawn(class'TigSpiralSmall', Killer,, VictimFeetLocation, UpRot);
             if (SpiralS != None)
             {
                 SpiralS.DrawScale = 4.0 + FRand() * 2.0;

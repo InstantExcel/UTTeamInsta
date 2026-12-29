@@ -297,7 +297,7 @@ class tigAssets extends Object abstract;
 
 // :: Big Spiral Effect 
 #exec MESH IMPORT MESH=Spiral_Big ANIVFILE=Models\tigbulkbeamspinOuter_a.3d DATAFILE=Models\tigbulkbeamspinOuter_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
-#exec MESH ORIGIN MESH=Spiral_Big X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+#exec MESH ORIGIN MESH=Spiral_Big X=0 Y=0 Z=0 YAW=0 PITCH=0 ROLL=0
 
 
 #exec MESH SEQUENCE MESH=Spiral_Big SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
@@ -313,11 +313,11 @@ class tigAssets extends Object abstract;
 
 
 #exec MESH IMPORT MESH=Spiral_Small ANIVFILE=Models\tigbulkbeamspinInner_a.3d DATAFILE=Models\tigbulkbeamspinInner_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
-#exec MESH ORIGIN MESH=Spiral_Small X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+#exec MESH ORIGIN MESH=Spiral_Small X=0 Y=0 Z=0 YAW=0 PITCH=0 ROLL=0
 
-#exec MESH SEQUENCE MESH=Spiral_Big SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
-#exec MESH SEQUENCE MESH=Spiral_Big SEQ=SpinOut    STARTFRAME=1 NUMFRAMES=19 RATE=23
-#exec MESH SEQUENCE MESH=Spiral_Big SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
+#exec MESH SEQUENCE MESH=Spiral_Small SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+#exec MESH SEQUENCE MESH=Spiral_Small SEQ=SpinOut    STARTFRAME=1 NUMFRAMES=19 RATE=23
+#exec MESH SEQUENCE MESH=Spiral_Small SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
 
 #exec MESHMAP NEW MESHMAP=Spiral_Small MESH=Spiral_Small
 #exec MESHMAP SCALE MESHMAP=Spiral_Small X=0.1 Y=0.1 Z=0.2
