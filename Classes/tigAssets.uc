@@ -305,7 +305,7 @@ class tigAssets extends Object abstract;
 #exec MESH SEQUENCE MESH=Spiral_Big SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
 
 #exec MESHMAP NEW MESHMAP=Spiral_Big MESH=Spiral_Big
-#exec MESHMAP SCALE MESHMAP=Spiral_Big X=0.1 Y=0.1 Z=0.2
+#exec MESHMAP SCALE MESHMAP=Spiral_Big X=0.4 Y=0.4 Z=0.8
 
 #exec MESHMAP SETTEXTURE MESHMAP=Spiral_Big NUM=0 TEXTURE=glbskn_0
 
@@ -320,24 +320,41 @@ class tigAssets extends Object abstract;
 #exec MESH SEQUENCE MESH=Spiral_Small SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
 
 #exec MESHMAP NEW MESHMAP=Spiral_Small MESH=Spiral_Small
-#exec MESHMAP SCALE MESHMAP=Spiral_Small X=0.1 Y=0.1 Z=0.2
+#exec MESHMAP SCALE MESHMAP=Spiral_Small X=0.4 Y=0.4 Z=0.8
 
 
 #exec MESHMAP SETTEXTURE MESHMAP=Spiral_Small NUM=0 TEXTURE=glbskn_0
 
+// :: FIRE  Spiral Effect 
+
+
+#exec MESH IMPORT MESH=Spiral_Fire_Beam ANIVFILE=Models\tigFireSpiralBeam_a.3d DATAFILE=Models\tigFireSpiralBeam_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=Spiral_Fire_Beam X=0 Y=0 Z=0 YAW=0 PITCH=0 ROLL=0
+
+#exec MESH SEQUENCE MESH=Spiral_Fire_Beam SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
+#exec MESH SEQUENCE MESH=Spiral_Fire_Beam SEQ=SpinOut    STARTFRAME=1 NUMFRAMES=19 RATE=23
+#exec MESH SEQUENCE MESH=Spiral_Fire_Beam SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
+
+#exec MESHMAP NEW MESHMAP=Spiral_Fire_Beam MESH=Spiral_Fire_Beam
+#exec MESHMAP SCALE MESHMAP=Spiral_Fire_Beam X X=0.4 Y=0.4 Z=0.8
+
+#exec MESHMAP SETTEXTURE MESHMAP=Spiral_Fire_Beam NUM=0 TEXTURE=glbskn_0
+
+
 // :: Spin Anime Style Beam  ::
 
-
-#exec MESH IMPORT MESH=BeamSpinMini ANIVFILE=Models\tigbulkbeamspin_a.3d DATAFILE=Models\tigbulkbeamspin_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
-#exec MESH ORIGIN MESH=BeamSpinMini X=0 Y=0 Z=0 YAW=-64 PITCH=0 ROLL=0
+#exec MESH IMPORT MESH=BeamSpinMini ANIVFILE=Models\tigSmallBeamSpin_a.3d DATAFILE=Models\tigSmallBeamSpin_d.3d X=0 Y=0 Z=0 LODSTYLE=10 LODFRAME=0 
+#exec MESH ORIGIN MESH=BeamSpinMini X=0 Y=0 Z=0 YAW=0 PITCH=0 ROLL=0
 
 #exec MESH SEQUENCE MESH=BeamSpinMini SEQ=ALL    STARTFRAME=0 NUMFRAMES=20 RATE=24
+#exec MESH SEQUENCE MESH=BeamSpinMini SEQ=SpinOut    STARTFRAME=0 NUMFRAMES=20 RATE=24
 #exec MESH SEQUENCE MESH=BeamSpinMini SEQ=Still    STARTFRAME=0 NUMFRAMES=1 RATE=24
 
 #exec MESHMAP NEW MESHMAP=BeamSpinMini MESH=BeamSpinMini
-#exec MESHMAP SCALE MESHMAP=BeamSpinMini X=0.1 Y=0.1 Z=0.2
+#exec MESHMAP SCALE MESHMAP=BeamSpinMini X=0.3 Y=0.3 Z=0.6
 
 #exec MESHMAP SETTEXTURE MESHMAP=BeamSpinMini NUM=0 TEXTURE=glbskn_0
+
 
 // --- Sounds ---
 #exec AUDIO IMPORT FILE="Sounds\tigMinHit.wav" NAME="tigMinHit" GROUP="Arghg"

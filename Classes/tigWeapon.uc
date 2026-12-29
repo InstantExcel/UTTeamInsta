@@ -395,6 +395,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     local float HitAngle;
     local tigPlasmaOrb Orb;
     local tigOneShotSound bigSound;
+    local TigSpiralVictimHit VictimSpiral;
 
     Killer = Pawn(Owner);
     Victim = Pawn(Other);
@@ -422,6 +423,7 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
     SpawnEffect(HitLocation, StartTrace);
     SpawnAmbientBeams(StartTrace, HitLocation);
 
+
     // Pawn-specific FX
     if (Victim != None)
     {
@@ -429,7 +431,14 @@ function ProcessTraceHit(Actor Other, Vector HitLocation, Vector HitNormal, Vect
         //:: GIBS MOAR GIBSSS 
         SpawnGibLine(Victim, HitLocation, X, 8);
 
+        // :: Spinny Spiral 
 
+        
+        VictimSpiral = Spawn(class'TigSpiralVictimHit',,, Victim.Location, rotator(-HitNormal));
+        if (VictimSpiral != None)
+        {
+            VictimSpiral.SetTeam(MyTeam);
+        }
 
 
         // :: Spawn Ball ligthning ::
@@ -482,6 +491,7 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
     local rotator SmokeRotation;
     local float TargetDistance, RequiredScale;
     local tigBeamLong LongBeam;
+    local TigBeamSpiralMini MiniSpiral;
 
     MyTeam = GetOwnerTeam();
 
@@ -490,6 +500,14 @@ function SpawnEffect(vector HitLocation, vector SmokeLocation)
 
     if (TargetDistance < 1.0)
         return;
+
+
+    if (TargetDistance > 2048.0)
+    {
+        MiniSpiral = Spawn(class'TigBeamSpiralMini',,, SmokeLocation, SmokeRotation);
+        if (MiniSpiral != None)
+            MiniSpiral.InitBeamSpiral(SmokeLocation, HitLocation, MyTeam);
+    }
 
     SmokeRotation = rotator(DVector);
 
