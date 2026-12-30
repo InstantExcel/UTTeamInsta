@@ -22,7 +22,7 @@ defaultproperties
     TeamSkins(3)=Texture'TeamInsta.Skins.glbskn_3'
     TeamSkins(4)=Texture'TeamInsta.Skins.glbskn_4'
     DrawType=DT_Mesh
-    Mesh=Spiral_Big
+    Mesh=Spiral_Small
     Style=STY_Translucent
     bUnlit=True
     DrawScale=4.000000

@@ -36,14 +36,15 @@ defaultproperties
     StartFatness=64.000000
     EndFatness=192.000000
     Fatness=64
-    DrawScale=2.000000
+    DrawScale=1.000000
     bFadeDrawScale=False
     ScaleGlow=1.000000
     LifeSpan=1.000000
+    Mesh=Spiral_Small
     bDestroyOnAnimEnd=True
     LightType=LT_Steady
     LightEffect=LE_None
-    LightBrightness=64
+    LightBrightness=128
     LightHue=0
     LightSaturation=10
     LightRadius=32
