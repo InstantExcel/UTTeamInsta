@@ -254,7 +254,7 @@ function SpawnWallHitFX(Pawn Killer, vector HitLocation, vector HitNormal, vecto
     if (SplodBlobFx != None)
     {
         SplodBlobFx.SetTeam(MyTeam);
-        SplodBlobFx.DrawScale = 0.99;
+        SplodBlobFx.DrawScale = 0.59;
     }
 
     WallFx = Spawn(class'TeamInsta.tigHitWall',,, HitLocation + HitNormal * 0.125, HitRot);

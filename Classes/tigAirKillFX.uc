@@ -94,8 +94,10 @@ function InitAirKill(Pawn Victim, Pawn Killer , byte KillerTeam)
         Ball = Spawn(class'tigAirGlowBall',,, SpawnPos, VelRot);
         if (Ball != None)
         {
-            Ball.Velocity = Dir * (Speed * (0.75 + FRand() * 0.30));
+            Ball.Velocity = Dir * (Speed * (0.75 + FRand() * 0.45));
             Ball.SetTeam(MyTeam);
+
+            Ball.DrawScale = 0.1 + FRand() * 0.5;
         }
     }
 
