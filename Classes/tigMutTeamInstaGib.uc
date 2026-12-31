@@ -299,9 +299,9 @@ function ScoreKill( Pawn Killer, Pawn Victim )
         else if ( 
         VictimPhysics == PHYS_Falling        
         &&        KillerPhysics == PHYS_Falling      
-        &&        Dist < 512.0
-        &&        KillerSpeed > 100.0
-        &&        VictimSpeed > 100.0
+        &&        Dist < 768.0
+        &&        KillerSpeed > 700.0
+        &&        VictimSpeed > 700.0
         &&        VelAlign < -0.5
         &&        Abs(AimVsVelDot) <= 0.707 )
         {

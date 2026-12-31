@@ -9,6 +9,14 @@ var vector EndLoc;
 var float TotalDist;
 var float TravelSpeed;
 
+simulated function PostBeginPlay()
+{
+    Super.PostBeginPlay();
+    LoopAnim('SpinOut', StartAnimRate);
+
+}
+
+
 simulated function InitBeamSpiral(vector InStart, vector InEnd, byte TeamNum)
 {
     local vector BeamDir;
